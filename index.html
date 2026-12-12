@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f4f8f7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,15 +16,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f4f8f7;
+    --bg:#cfe9f8;
     --surface:#ffffff;
-    --surface-2:#eef5f4;
-    --accent:#1f7a6c;
-    --accent-soft:rgba(31,122,108,0.10);
-    --text:#173934;
-    --text-muted:#6f8b86;
-    --line:#d9e6e3;
-    --total:#0f4a42;
+    --surface-2:#e3f1fc;
+    --accent:#2d8fd0;
+    --accent-soft:rgba(45,143,208,0.14);
+    --text:#12395c;
+    --text-muted:#5f8099;
+    --line:#b9d8ee;
+    --total:#0e4a73;
     --danger:#b3413c;
     --page-max:680px;
   }
@@ -50,7 +52,7 @@
     font-family:'Fraunces',serif;
     font-weight:600; font-style:italic;
     font-size:clamp(24px, 5.5vw, 30px); margin:0; letter-spacing:-.01em;
-    background:linear-gradient(135deg, #0f4a42, #1f7a6c 70%, #2f8f9c);
+    background:linear-gradient(135deg, #0e4a73, #2d8fd0 70%, #4fb3e8);
     -webkit-background-clip:text; background-clip:text;
     -webkit-text-fill-color:transparent; color:var(--total);
   }
@@ -85,6 +87,15 @@
   }
   .tab-panel{ display:none; }
   .tab-panel.active{ display:block; animation:panelIn .18s ease; }
+  /* --- Вкладка «Заказы» --- */
+  .order-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--accent); border-radius:10px; margin-top:8px; background:#fff; }
+  .order-row .o-main{ flex:1; min-width:0; }
+  .order-row .o-title{ font-weight:600; font-size:13px; }
+  .order-row .o-sub{ font-size:11px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .order-row .o-sum{ font-weight:700; white-space:nowrap; }
+  .order-row button{ padding:6px 10px; font-size:12px; border-radius:8px; border:1px solid var(--accent); background:#fff; cursor:pointer; }
+  .order-row button.o-open{ background:var(--accent); color:#fff; }
+  .orders-empty{ font-size:12px; color:var(--text-muted); margin-top:10px; }
   @keyframes panelIn{
     from{ opacity:0; transform:translateY(4px); }
     to{ opacity:1; transform:none; }
@@ -111,24 +122,26 @@
     background:var(--surface);
     border:1px solid var(--line);
     border-radius:16px;
-    padding:16px;
-    margin-bottom:14px;
+    padding:10px;
+    margin-bottom:10px;
     position:relative;
     box-shadow:0 1px 3px rgba(15,74,66,.05);
   }
   .item-head{
     display:flex; justify-content:space-between; align-items:center;
-    margin-bottom:14px;
+    margin-bottom:8px;
   }
   .item-num{
+    width:28px; height:28px;
+    display:flex; align-items:center; justify-content:center;
     font-family:'JetBrains Mono',monospace;
-    font-size:12px; font-weight:600;
-    color:var(--total);
-    background:var(--accent-soft);
-    border-radius:7px;
-    padding:3px 8px;
+    font-size:17px; font-weight:700;
+    color:#fff;
+    background:#2f6f9f;
+    border-radius:50%;
     flex-shrink:0;
-    margin-right:8px;
+    margin-right:10px;
+    box-shadow:0 2px 6px rgba(47,111,159,.35);
   }
   .item-name{
     font-family:'Fraunces',serif; font-weight:600; font-size:16px;
@@ -138,11 +151,15 @@
   }
   .item-name:focus{ outline:none; border-bottom-color:var(--accent); }
   .remove-btn{
-    background:none; border:none; color:var(--text-muted);
-    font-size:13px; font-family:'JetBrains Mono',monospace;
-    cursor:pointer; padding:6px 8px; white-space:nowrap; flex-shrink:0;
+    background:#b3413c; border:none;
+    color:#fff;
+    font-size:12px; font-weight:600;
+    font-family:'Inter',sans-serif;
+    cursor:pointer; padding:5px 12px;
+    white-space:nowrap; flex-shrink:0;
+    border-radius:9px;
   }
-  .remove-btn:active{ color:var(--accent); }
+  .remove-btn:active{ background:#8f2f2b; }
 
   .tab-btn,.add-btn,.remove-btn,.extra-remove,.lock-btn,.change-pin-btn,
   .field input,.item-name,.extra-row input,.toggle-qty input,.pin-input,
@@ -154,35 +171,32 @@
     display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;
   }
   .field-row-3{
-    display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px;
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;
   }
-  .field-row-3 .field input{ padding:11px 8px; font-size:16px; text-align:center; }
+  .field-row-3 .field input{ padding:6px 8px; font-size:16px; text-align:center; }
+  .field-row-4{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:8px;
+  }
+  .field-row-4 .field input{ padding:6px 6px; font-size:15px; text-align:center; }
+  .field-row-4 .field label{ font-size:10.5px; text-align:center; }
   .field-row-3 .field label{ font-size:10.5px; }
-  .item-sub{
-    display:flex; justify-content:space-between; align-items:baseline;
-    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
-    font-family:'JetBrains Mono',monospace;
-  }
-  .item-sub .lbl{ font-size:11px; color:var(--text-muted); }
-  .item-sub .val{ font-size:14px; color:var(--total); font-weight:600; }
-  .field{ display:flex; flex-direction:column; gap:5px; }
+  .field{ display:flex; flex-direction:column; gap:3px; }
   .field label{
     font-size:12px; color:var(--text); font-weight:600; letter-spacing:.03em;
   }
   .field input{
-    background:var(--surface-2);
-    border:1.5px solid transparent;
+    background:#ffffff;
+    border:1.5px solid var(--accent);
     border-radius:11px;
-    padding:11px 12px;
+    padding:6px 10px;
     color:var(--text);
     font-family:'JetBrains Mono',monospace;
     font-size:16px;
     font-weight:500;
     width:100%;
-    box-shadow:0 0 0 1px var(--line) inset;
   }
   .field input::placeholder{ color:var(--text-muted); opacity:.7; }
-  .field input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .field input:focus{ outline:none; border-color:var(--total); box-shadow:0 0 0 3px var(--accent-soft); }
   .field input.warn{
     border-color:var(--danger);
     background:rgba(179,65,60,0.08);
@@ -197,6 +211,34 @@
     color:var(--total);
     font-family:'JetBrains Mono',monospace;
     font-size:16px; font-weight:600;
+  }
+
+  /* Адаптивная строка из двух полей: подписи в одну строку, поля ввода на одной линии.
+     Если оба поля не помещаются в блок — второе переносится под первое.
+     Размеры шрифтов и отступов подстраиваются под ширину строки (container query units). */
+  .field-row-fit{
+    container-type:inline-size;
+    display:flex; flex-wrap:wrap; align-items:flex-end;
+    gap:10px; margin-bottom:10px;
+  }
+  .field-row-fit > .field{ min-width:0; }
+  .field-row-fit > .field:nth-child(1){ flex:1.2 1 165px; }
+  .field-row-fit > .field:nth-child(2){ flex:1 1 125px; }
+  .field-row-fit .field label{
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    font-size:clamp(9px, 2.9cqw, 12px);
+    letter-spacing:.02em;
+  }
+  .field-row-fit .field input{
+    min-width:0;
+    font-size:clamp(13px, 4.3cqw, 16px);
+    padding:6px clamp(6px, 2.7cqw, 10px);
+  }
+  /* Поля не помещаются в одну линию (< 165+125+10 = 300px) и переносятся друг под друга —
+     каждое занимает всю ширину, возвращаем обычные размеры. */
+  @container (max-width:299px){
+    .field-row-fit .field label{ font-size:12px; letter-spacing:.03em; }
+    .field-row-fit .field input{ font-size:16px; padding:6px 10px; }
   }
 
   .add-btn{
@@ -214,13 +256,8 @@
   }
   .add-btn:active{ background:rgba(31,122,108,.18); }
 
-  .share-row{
-    display:flex; gap:8px;
-    max-width:var(--page-max);
-    margin:0 auto 28px;
-  }
   .share-mini{
-    flex:1;
+    flex:1 1 45%;
     margin:0;
     padding:12px;
     background:var(--surface);
@@ -230,18 +267,23 @@
   .share-mini:active{ border-color:var(--accent); color:var(--accent); background:var(--surface); }
 
   .extra-row{
-    display:grid; grid-template-columns:1fr 110px 34px;
+    display:grid; grid-template-columns:1fr 92px 56px 34px;
     gap:8px; align-items:center;
-    margin-bottom:8px;
+    margin-bottom:6px;
   }
+  .extra-labels{
+    display:grid; grid-template-columns:1fr 92px 56px 34px;
+    gap:8px; margin-bottom:4px;
+  }
+  .extra-labels span{ font-size:9px; color:var(--text-muted); text-align:center; text-transform:uppercase; letter-spacing:.03em; }
   .extra-row input[type="text"]{
     background:var(--surface);
     border:1.5px solid var(--line);
     border-radius:9px;
-    padding:11px 12px;
+    padding:8px 10px;
     color:var(--text);
     font-family:'Inter',sans-serif;
-    font-size:16px; font-weight:500;
+    font-size:14px; font-weight:500;
     width:100%;
   }
   .extra-row input[type="text"]:focus{ outline:none; border-color:var(--accent); }
@@ -249,10 +291,10 @@
     background:var(--surface-2);
     border:1.5px solid var(--accent);
     border-radius:9px;
-    padding:11px 10px;
+    padding:8px 10px;
     color:var(--text);
     font-family:'JetBrains Mono',monospace;
-    font-size:16px; font-weight:600;
+    font-size:15px; font-weight:600;
     width:100%; text-align:right;
   }
   .extra-row input[type="number"]:focus{ outline:none; border-color:var(--total); box-shadow:0 0 0 3px var(--accent-soft); }
@@ -261,6 +303,22 @@
     font-size:18px; cursor:pointer; padding:6px;
   }
   .extra-remove:active{ color:var(--accent); }
+  .extra-name-wrap{ display:flex; gap:6px; min-width:0; align-items:center; }
+  .extra-name-wrap select{
+    flex:1 1 auto; min-width:0; width:100%;
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:9px;
+    padding:7px 8px;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+  }
+  .extra-name-wrap select:focus{ outline:none; border-color:var(--accent); }
+  .extra-custom{ display:none; }
+  .extra-custom.visible{ display:block; flex:1 1 45%; min-width:0; }
+  .extra-name-wrap input[type="text"]{ flex:1 1 auto; min-width:0; width:auto; }
+  .extra-unit{ font-size:10px; color:var(--text-muted); white-space:nowrap; min-width:30px; }
 
   .subtotal-strip{
     display:flex; justify-content:space-between;
@@ -273,16 +331,16 @@
   .toggle-card{
     background:var(--surface);
     border:1px solid var(--line);
-    border-radius:14px;
-    padding:12px 14px;
-    margin-bottom:10px;
+    border-radius:10px;
+    padding:8px 12px;
+    margin-bottom:8px;
     display:flex;
     align-items:center;
     gap:10px;
   }
   .toggle-check{
     display:flex; align-items:center; gap:8px;
-    font-family:'Fraunces',serif; font-weight:600; font-size:15px;
+    font-family:'Fraunces',serif; font-weight:600; font-size:14px;
     color:var(--text);
     flex:1;
     cursor:pointer;
@@ -298,11 +356,11 @@
   .toggle-qty input{
     width:100%; text-align:center;
     background:var(--surface-2); border:1.5px solid var(--accent); border-radius:8px;
-    padding:8px 4px; font-family:'JetBrains Mono',monospace; font-size:16px; color:var(--text);
+    padding:5px 4px; font-family:'JetBrains Mono',monospace; font-size:15px; color:var(--text);
   }
   .toggle-cost{ min-width:92px; flex-shrink:0; }
   .toggle-cost .readout{
-    padding:8px 10px; font-size:14px; text-align:right; white-space:nowrap;
+    padding:5px 10px; font-size:14px; text-align:right; white-space:nowrap;
   }
   .toggle-card.disabled .toggle-qty,
   .toggle-card.disabled .toggle-cost{ opacity:.4; }
@@ -360,12 +418,12 @@
   .total-card{
     position:relative;
     overflow:hidden;
-    background:linear-gradient(135deg, #0f4a42, #1f7a6c 65%, #2f8f9c);
+    background:linear-gradient(135deg, #0e4a73, #2d8fd0 65%, #4fb3e8);
     border:none;
     border-radius:18px;
     padding:18px 20px;
     display:flex; justify-content:space-between; align-items:center;
-    box-shadow:0 10px 26px rgba(15,74,66,.28);
+    box-shadow:0 10px 26px rgba(14,74,115,.28);
   }
   .total-label{
     position:relative; font-size:12px; color:rgba(255,255,255,.78);
@@ -417,6 +475,115 @@
   @media (prefers-reduced-motion: reduce){
     *{ animation:none !important; transition:none !important; }
   }
+
+  /* === Блок «Мойки и раковины» === */
+  .sink-item{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px;
+    margin-bottom:12px;
+  }
+  .sink-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:10px;
+  }
+  .sink-title{ font-family:'Fraunces',serif; font-weight:600; font-size:15px; color:var(--text); }
+  .sink-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .sink-select{
+    width:100%; background:#ffffff;
+    border:1.5px solid var(--accent); border-radius:9px;
+    padding:10px; color:var(--text);
+    font-family:'Inter',sans-serif; font-size:14px;
+  }
+  .sink-select:focus{ outline:none; border-color:var(--total); box-shadow:0 0 0 3px var(--accent-soft); }
+  .sink-cost{
+    margin-top:10px; padding-top:10px;
+    border-top:1px dashed var(--line);
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-muted);
+  }
+  .sink-cost b{ font-size:15px; color:var(--total); }
+
+  /* === Формат для монитора (версия exe, включён всегда) === */
+  :root{ --page-max:1180px; }
+  body.desktop{ padding-bottom:130px; }
+  body.desktop #tabOrder.active{
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) 440px;
+    grid-auto-rows:min-content;
+    gap:0 22px;
+    max-width:var(--page-max);
+    margin:0 auto;
+  }
+  body.desktop #tabOrder.active > main:nth-of-type(2){ grid-column:1; grid-row:1 / span 5; }
+  body.desktop #tabOrder.active > main:nth-of-type(1){ grid-column:2; grid-row:1; }
+  body.desktop #tabOrder.active > #shareBtn{ grid-column:2; grid-row:2; }
+  body.desktop #tabOrder.active > main{ padding-top:18px; }
+  body.desktop #tabOrder.active > .add-btn{ margin-bottom:14px; }
+  body.desktop #tabPrice.active main{ max-width:820px; }
+  body.desktop #tabPrice.active #lockScreen{ max-width:420px; margin:0 auto; }
+
+  /* Кнопки раздела «Заказчик и сроки» — стиль Liquid Glass */
+  #customerCard .add-btn{
+    position:relative; overflow:hidden;
+    font-family:'Inter',sans-serif; font-size:15px; font-weight:600;
+    padding:16px 20px; border-radius:16px;
+    border:1px solid oklch(1 0 0 / 0.14);
+    color:#fff; cursor:pointer;
+    transition:transform .14s ease, box-shadow .14s ease, filter .25s ease;
+  }
+  #customerCard .add-btn:hover{ filter:brightness(1.05); }
+  #customerCard .add-btn:active{ transform:scale(0.97); }
+  /* блик при клике */
+  #customerCard .add-btn::after{
+    content:''; position:absolute; top:0; left:0; width:34%; height:100%;
+    background:linear-gradient(100deg, transparent, oklch(1 0 0 / 0.7), transparent);
+    transform:translateX(-160%) skewX(-14deg);
+    opacity:0; pointer-events:none;
+  }
+  #customerCard .add-btn.glint::after{ animation:lg-glint .75s ease; }
+  @keyframes lg-glint{
+    0%{ transform:translateX(-160%) skewX(-14deg); opacity:0; }
+    20%{ opacity:.85; }
+    100%{ transform:translateX(260%) skewX(-14deg); opacity:0; }
+  }
+  /* Primary — главная кнопка (синее стекло, как у Word) */
+  #customerCard #orderQuickSaveBtn{
+    background:linear-gradient(180deg, oklch(0.68 0.16 240), oklch(0.54 0.18 250));
+    border:1px solid oklch(1 0 0 / 0.18);
+    box-shadow:inset 0 1.5px 1px oklch(1 0 0 / 0.5),
+      inset 0 -12px 22px oklch(0.55 0.18 245 / 0.4),
+      0 12px 28px oklch(0.54 0.18 245 / 0.4);
+  }
+  /* Word — синее стекло с иконкой-контейнером */
+  #customerCard #docBtn{
+    display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 16px;
+    background:linear-gradient(180deg, oklch(0.68 0.16 240), oklch(0.54 0.18 250));
+    border:1px solid oklch(1 0 0 / 0.18);
+    box-shadow:inset 0 1.5px 1px oklch(1 0 0 / 0.5),
+      inset 0 -12px 22px oklch(0.55 0.18 245 / 0.4),
+      0 12px 28px oklch(0.54 0.18 245 / 0.4);
+  }
+  #customerCard .lg-icon{
+    width:34px; height:34px; flex:none; display:flex; align-items:center; justify-content:center;
+    border-radius:10px; background:oklch(0.14 0.02 245 / 0.7); font-size:16px;
+  }
+  /* Новый заказ — зелёное стекло */
+  #customerCard #newOrderBtn{
+    background:linear-gradient(180deg, oklch(0.72 0.16 150), oklch(0.58 0.17 152));
+    border:1px solid oklch(1 0 0 / 0.18);
+    box-shadow:inset 0 1.5px 1px oklch(1 0 0 / 0.5),
+      inset 0 -12px 22px oklch(0.58 0.17 152 / 0.4),
+      0 12px 28px oklch(0.58 0.17 152 / 0.4);
+  }
+  /* Открыть папку заказа — нейтральная поверхность */
+  #customerCard #orderQuickOpenBtn{
+    background:linear-gradient(180deg, oklch(0.995 0.002 265), oklch(0.955 0.005 265));
+    border:1px solid oklch(0.5 0.02 265 / 0.16);
+    color:oklch(0.24 0.02 265);
+    box-shadow:0 2px 8px oklch(0.3 0.02 265 / 0.12);
+  }
 </style>
 </head>
 <body>
@@ -435,6 +602,7 @@
 <div class="tabs">
   <button class="tab-btn active" data-tab="order" id="tabBtnOrder">Заказ</button>
   <button class="tab-btn" data-tab="price" id="tabBtnPrice">🔒 База цен</button>
+  <button class="tab-btn" data-tab="orders" id="tabBtnOrders">📁 Заказы</button>
 </div>
 
 <div id="tabOrder" class="tab-panel active">
@@ -443,7 +611,18 @@
     <div class="material-card">
       <div class="field" style="margin-bottom:10px;">
         <label>Название материала (для сметы)</label>
-        <input type="text" inputmode="text" placeholder="Например: Кварц Caesarstone" id="materialNameInput" />
+        <input type="text" inputmode="text" list="materialCatalogList" autocomplete="off" placeholder="Поиск: производитель или название (напр. Grandex, Glacier)" id="materialNameInput" />
+        <datalist id="materialCatalogList"></datalist>
+      </div>
+      <div class="field-row-fit">
+        <div class="field">
+          <label>Доп. стоимость (к материалу)</label>
+          <input type="number" inputmode="decimal" placeholder="0" id="materialExtraCostInput" />
+        </div>
+        <div class="field">
+          <label>Доп. % к материалу</label>
+          <input type="number" inputmode="decimal" placeholder="0" id="extraMaterialPercentInput" />
+        </div>
       </div>
       <div class="field-row-3">
         <div class="field">
@@ -469,15 +648,46 @@
         <span>Материал, по курсу</span><b id="materialCostReadoutOrder">0 ₽</b>
       </div>
     </div>
+
+    <p class="section-label">Заказчик и сроки</p>
+    <div class="material-card" id="customerCard">
+      <div class="field">
+        <label>Заказчик (для КП)</label>
+        <input type="text" inputmode="text" placeholder="Имя или организация" id="customerNameInput" />
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Телефон заказчика</label>
+        <input type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" id="customerPhoneInput" />
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Название проекта</label>
+        <input type="text" inputmode="text" placeholder="Например: Столешница на кухню" id="projectNameInput" />
+      </div>
+      <div class="readout" id="currentOrderReadout" style="margin-top:12px; text-align:left;">Новый заказ</div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="add-btn" id="orderQuickSaveBtn" style="margin:0; flex:1; min-width:170px;">💾 Сохранить заказ + КП в PDF</button>
+        <button class="add-btn" id="orderQuickOpenBtn" style="margin:0; flex:1; min-width:150px;">📂 Открыть папку заказа</button>
+      </div>
+      <button class="add-btn" id="newOrderBtn" style="margin:10px 0 0;">🆕 Новый заказ</button>
+      <button class="add-btn" id="docBtn" style="margin:10px 0 0;"><span class="lg-icon">📝</span><span>КП в Word</span></button>
+      <div class="field" style="margin-top:10px;">
+        <label>Срок изготовления</label>
+        <input type="text" inputmode="text" placeholder="Например: 10 рабочих дней" value="7 - 10 рабочих дней" id="productionTimeInput" />
+      </div>
+    </div>
   </main>
 
   <main style="padding-top:0;">
     <p class="section-label">Позиции</p>
     <div id="itemsList"></div>
-  </main>
-  <button class="add-btn" id="addBtn">+ Добавить позицию</button>
+    <button class="add-btn" id="addBtn">+ Добавить позицию</button>
 
-  <main style="padding-top:0;">
+    <p class="section-label">Мойки и раковины</p>
+    <div class="material-card" id="sinksCard">
+      <div id="sinksList"></div>
+      <button class="add-btn" id="addSinkBtn" style="margin-bottom:0;">+ Добавить мойку / раковину</button>
+    </div>
+
     <p class="section-label">Доп. работы и услуги</p>
 
     <div class="toggle-card" id="measureCard">
@@ -522,14 +732,12 @@
     </div>
 
     <div id="extrasList"></div>
+    <datalist id="extraServicesList"></datalist>
+    <div class="extra-labels"><span></span><span>Цена, ₽</span><span>Кол-во</span><span></span></div>
+    <button class="add-btn" id="addExtraBtn">+ Добавить услугу</button>
   </main>
-  <button class="add-btn" id="addExtraBtn">+ Добавить услугу</button>
+
   <button class="add-btn" id="shareBtn">📤 Поделиться сметой</button>
-  <div class="share-row">
-    <button class="add-btn share-mini" id="tgShareBtn">✈️ Telegram</button>
-    <button class="add-btn share-mini" id="maxShareBtn">💬 Max</button>
-    <button class="add-btn share-mini" id="pdfBtn">📄 КП в PDF</button>
-  </div>
 </div>
 
 <div id="tabPrice" class="tab-panel">
@@ -570,10 +778,6 @@
         <div class="field" style="margin-top:12px;">
           <label>Расход клея, тюбик/лист</label>
           <input type="number" inputmode="decimal" placeholder="2" id="glueRatioInput" />
-        </div>
-        <div class="field" style="margin-top:12px;">
-          <label>Толщина капиноса по умолчанию, мм (подставляется в новую позицию)</label>
-          <input type="number" inputmode="decimal" placeholder="40" id="defaultCapinosInput" />
         </div>
       </div>
 
@@ -629,6 +833,62 @@
             <div class="readout" id="markupReadout">+0%</div>
           </div>
         </div>
+        <div class="field-row">
+          <div class="field">
+            <label>% при оплате на ИП (без НДС)</label>
+            <input type="number" inputmode="decimal" step="0.1" placeholder="5" id="payIpPercentInput" />
+          </div>
+          <div class="field">
+            <label>% при оплате на ООО (с НДС)</label>
+            <input type="number" inputmode="decimal" step="0.1" placeholder="22" id="payOooPercentInput" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label>Папка для сохранения КП (Word/PDF)</label>
+          <input type="text" placeholder="Например: C:\КП — если пусто, будет «Документы»" id="kpFolderInput" />
+        </div>
+        <label class="toggle-check" style="margin-top:12px;">
+          <input type="checkbox" id="openAfterSaveInput" checked />
+          <span>Открывать готовый КП (PDF/Word) сразу после сохранения</span>
+        </label>
+        <div class="field" style="margin-top:12px;">
+          <label>Менеджер (кто считает — попадает в КП и в имя папки заказа)</label>
+          <input type="text" inputmode="text" placeholder="Например: Пётр" id="managerNameInput" />
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button class="add-btn" id="pricesExportBtn" style="margin:0; flex:1; min-width:170px;">📤 Базу цен — в общую папку</button>
+          <button class="add-btn" id="pricesImportBtn" style="margin:0; flex:1; min-width:170px;">📥 Загрузить базу цен из файла</button>
+        </div>
+      </div>
+
+      <p class="section-label">Мойки и раковины (цена за модель, ₽)</p>
+      <div class="material-card" id="sinkPricesCard">
+        <div class="field-row">
+          <div class="field"><label>Мойка (заказная клееная)</label><input type="number" inputmode="decimal" placeholder="0" data-sprice="zakaz" /></div>
+          <div class="field"><label>Мойка (щелевая)</label><input type="number" inputmode="decimal" placeholder="0" data-sprice="press" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Раковина с накладкой на слив ламель</label><input type="number" inputmode="decimal" placeholder="0" data-sprice="lamiel" /></div>
+          <div class="field"><label>Раковины (давленные подклейка)</label><input type="number" inputmode="decimal" placeholder="0" data-sprice="podkleika" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Раковина SHIP (лодочка)</label><input type="number" inputmode="decimal" placeholder="0" data-sprice="shrp" /></div>
+          <div class="field"><label>Мойки (нерж. дном)</label><input type="number" inputmode="decimal" placeholder="0" data-sprice="nerzh" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Раковины (давленные настольная)</label><input type="number" inputmode="decimal" placeholder="0" data-sprice="nast" /></div>
+          <div class="field"><label>Раковина (формованная)</label><input type="number" inputmode="decimal" placeholder="0" data-sprice="form" /></div>
+        </div>
+        <div class="field-row" style="margin-top:12px;">
+          <div class="field">
+            <label>Пропил для моек, мм (как в Excel)</label>
+            <input type="number" inputmode="decimal" placeholder="5" value="5" id="sinkPropilInput" />
+          </div>
+          <div class="field">
+            <label>Вклейка мойки, ₽</label>
+            <input type="number" inputmode="decimal" placeholder="1700" id="sinkVkleikaInput" />
+          </div>
+        </div>
       </div>
 
       <p class="section-label">Сводка по текущему заказу</p>
@@ -643,7 +903,7 @@
           <span>Работа</span><b id="laborCostRow">0 ₽</b>
         </div>
         <div class="subtotal-strip">
-          <span>Клей (с наценкой)</span><b id="glueCostRow">0 ₽</b>
+          <span>Клей</span><b id="glueCostRow">0 ₽</b>
         </div>
         <div class="subtotal-strip">
           <span>Монтаж (если включён)</span><b id="installCostRowSummary">0 ₽</b>
@@ -670,6 +930,47 @@
   </main>
 </div>
 
+<div id="tabOrders" class="tab-panel">
+  <main>
+    <p class="section-label">Заказы — сохранить и открыть</p>
+    <div class="material-card">
+      <div class="field-row">
+        <div class="field">
+          <label>Текущий заказ</label>
+          <div class="readout" id="ordersCurrentReadout">— ещё не сохранён</div>
+        </div>
+        <div class="field">
+          <label>Поиск по сохранённым</label>
+          <input type="text" inputmode="text" placeholder="№, клиент, проект" id="ordersSearchInput" />
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:10px;">
+        <div class="field">
+          <label>Менеджер</label>
+          <select id="ordersManagerFilter" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--accent); background:#fff; font-size:14px;">
+            <option value="">Все менеджеры</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Найдено заказов</label>
+          <div class="readout" id="ordersCountReadout">0</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="add-btn" id="ordersSaveBtnInTab" style="margin:0; flex:1; min-width:170px;">💾 Сохранить заказ + КП в PDF</button>
+        <button class="add-btn" id="ordersOpenFileBtn" style="margin:0; flex:1; min-width:150px;">📂 Открыть из файла…</button>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+        <button class="add-btn" id="ordersRefreshBtn" style="margin:0; flex:1; min-width:150px;">🔄 Обновить список</button>
+        <button class="add-btn" id="ordersFolderBtn" style="margin:0; flex:1; min-width:150px;">📁 Открыть папку заказов</button>
+      </div>
+      <p class="hint" id="ordersHint" style="text-align:left; margin-top:10px;">Поиск идёт по папке из «Базы цен» → «Папка для сохранения КП» (если пусто — «Документы»). Файлы заказов создаются автоматически при сохранении КП.</p>
+      <button class="add-btn" id="newOrderBtnOrders" style="margin:10px 0 0;">🆕 Новый заказ</button>
+      <div id="ordersList"></div>
+    </div>
+  </main>
+</div>
+
 <footer>
   <div class="sheets-strip">
     <span>Нужно листов: <b id="sheetsNeeded">0</b></span>
@@ -683,18 +984,68 @@
 </footer>
 
 <script>
+/* Electron/Windows: после блокирующих alert/confirm/prompt окно может
+   «замерзать» (не перерисовывается до resize). После каждого такого
+   диалога форсируем перерисовку: nudge размера окна через IPC + сброс слоя. */
+(function(){
+  function nudgeRepaint(){
+    try { if (window.kamenAPI && window.kamenAPI.repaintNudge) window.kamenAPI.repaintNudge(); } catch(e){}
+    try { window.focus(); } catch(e){}
+    try {
+      const h = document.documentElement;
+      h.style.transform = 'translateZ(0)';
+      setTimeout(function(){ h.style.transform = ''; }, 60);
+    } catch(e){}
+  }
+  const _alert = window.alert.bind(window);
+  const _confirm = window.confirm.bind(window);
+  const _prompt = window.prompt.bind(window);
+  window.alert = function(){ try { return _alert.apply(null, arguments); } finally { nudgeRepaint(); } };
+  window.confirm = function(){ try { return _confirm.apply(null, arguments); } finally { nudgeRepaint(); } };
+  window.prompt = function(){ try { return _prompt.apply(null, arguments); } finally { nudgeRepaint(); } };
+  window.nudgeRepaint = nudgeRepaint;
+})();
+// После confirm/alert и полной перерисовки формы окно Windows может терять
+// фокус ввода: клик по полю есть, а текст не набирается — пока не свернуть окно.
+// Возвращаем фокус ввода принудительно.
+function restoreTypingFocus(){
+  if (window.nudgeRepaint) window.nudgeRepaint();
+  setTimeout(function(){
+    if (window.nudgeRepaint) window.nudgeRepaint();
+    const first = document.querySelector('#itemsList input[data-field="name"]');
+    const target = first || document.getElementById('materialNameInput');
+    if (target) { try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) {} } }
+  }, 220);
+}
 const STORAGE_KEY = 'stone_calc_items_v2';
+const STORAGE_DRAFT_KEY = STORAGE_KEY + '_draft'; // резервная копия черновика перед открытием/очисткой заказа
 let items = [];
 let idCounter = 1;
 let extras = [];
 let extraIdCounter = 1;
 let materialQty = '';
-let materialName = '';
+const DEFAULT_MATERIAL_NAME = 'Grandex — Pure White (Р-104)';
+let materialName = DEFAULT_MATERIAL_NAME;
+let customerName = '';
+let customerPhone = '';
+let projectName = '';
+let managerName = '';
+let productionTime = '7 - 10 рабочих дней';
+let kpFolder = '';
+let openAfterSave = true; // открывать готовый PDF/Word сразу после сохранения
+let materialExtraCost = '';
+let sinks = [];
+let sinkIdCounter = 1;
+let sinkPrices = { zakaz:'', press:'', lamiel:'', podkleika:'', shrp:'', nerzh:'', nast:'', form:'' };
+let sinkPropil = '5';
+let sinkVkleika = '1700';
 let usdRate = '90';
 let materialPriceUsd = '235';
 let laborCost = '4000';
 let installCost = '3500';
 let coefficient = '1.5';
+let payIpPercent = '5';
+let payOooPercent = '22';
 let measureRate = '4000';
 let deliveryRate = '3500';
 let measureEnabled = true;
@@ -707,36 +1058,450 @@ let kerf = '30';
 let glueRatio = '';
 let gluePriceUsd = '17';
 let extraMaterialCost = '2250';
-let defaultCapinos = '';
+let extraMaterialPercent = '';
 let pin = '1234';
 let unlocked = false;
 
 function blankItem(name){
-  const thicknessDefault = defaultCapinos !== '' ? defaultCapinos : '40';
-  return { id: idCounter++, name: name || ('Позиция ' + idCounter), length: '', width: '', thickness: thicknessDefault, qty: '1' };
+  // капинос (толщина) вводится в самой позиции; в новой позиции по умолчанию 40 мм
+  const id = idCounter++;
+  return { id: id, name: name || ('Позиция №' + id), length: '', width: '', thickness: '40', qty: '1' };
 }
 function blankExtra(name){
-  return { id: extraIdCounter++, name: name || 'Услуга', price: '' };
+  return { id: extraIdCounter++, name: name || '', price: '', qty: '1' };
 }
 function defaultExtras(){
   return [ blankExtra('Демонтаж') ];
 }
+/* Справочник доп. услуг для выпадающего списка: [название, ед., цена по умолчанию, ₽].
+   Цена подставляется автоматически при выборе услуги и далее меняется вручную при желании. */
+const EXTRA_SERVICES = [
+  ['Подбор камня снизу до 200 мм', 'м.п.', 1500],
+  ['Подбор камня снизу свыше 200 мм', 'м/кв', 3500],
+  ['Галтель плинтус', 'м.п.', 2000],
+  ['Галтель плинтус через стеновую панель', 'м.п.', 2500],
+  ['Анти перелив', 'м.п.', 2500],
+  ['Фигурная кромка', 'м.п.', 2000],
+  ['Фигурная кромка с подклейкой камня', 'м.п.', 2500],
+  ['Проточка вода/радиатор', 'шт.', 500],
+  ['Проточка', 'м.п.', 1500],
+  ['Вклейка мойки', 'шт.', 3000],
+  ['Вклейка мойки, двойная', 'шт.', 4000],
+  ['Подстольный монтаж мойки', 'шт.', 5000],
+  ['Радиус до 1 метра', 'шт.', 3000],
+  ['Сложный радиус (более 1 метра)', 'м.п.', 4000],
+  ['Экерное соединение', 'шт.', 1000],
+  ['Доска разделочная', 'шт.', 1000],
+  ['Паз под стекло', 'м/п', 2000],
+  ['Метал. каркас', 'м/п', 12500],
+  ['Демонтаж старой столешницы', 'шт.', 7500],
+  ['Подъем на этаж', 'шт.', 500],
+  ['Полировка (глубокий глянец)', 'м/кв', 3000],
+  ['Установка в пакет и уровень столешницы', 'шт.', 5000],
+  ['Установка мойки в уровень столешницы', 'шт.', 5000],
+  ['Крышечка на донный клапан', 'шт.', 5000],
+  ['Изготовление шаблона', 'шт.', 3000],
+  ['Подставка под горячее, комплект', 'шт.', 7000],
+  ['Склейка на монтаже', 'шт.', 2000],
+  ['Цельное основание МДФ', 'м/п', 2500],
+  ['Вырез под плиту на монтаже', 'шт.', 2000],
+  ['Вырез под мойку на монтаже', 'шт.', 2000],
+  ['Кронштейн со шлицовой (усиленный)', 'шт.', 4500],
+  ['Кронштейн Г-образный (усиленный)', 'шт.', 2000],
+  ['Металлокаркас с опорами в пол', 'м/п', 2000],
+  ['Ножка металлическая (барная) DIA 50мм', 'шт.', 2500]
+];
+
+const SINK_MODELS = [
+  ['zakaz', 'Мойка (заказная клееная)'],
+  ['press', 'Мойка (щелевая)'],
+  ['lamiel', 'Раковина с накладкой на слив ламель'],
+  ['podkleika', 'Раковины (давленные подклейка)'],
+  ['shrp', 'Раковина SHIP (лодочка)'],
+  ['nerzh', 'Мойки (нерж. дном)'],
+  ['nast', 'Раковины (давленные настольная)'],
+  ['form', 'Раковина (формованная)']
+];
+
+// ── Каталог материалов (из Excel «Расчет камень_2026_10»: листы «Таб. Акрил» + «Таб. Кварц») ──
+// Запись: 'Производитель|Название|Код'. Для поля «Название материала (для сметы)»:
+// выбор из списка с поиском по производителю ИЛИ по названию; можно и вписать своё значение.
+const MATERIAL_CATALOG_RAW = [
+'Akrilika|Abalone|A 837', 'Akrilika|Akrilight|KA 054', 'Akrilika|Allegros|KA 019', 'Akrilika|Amazonia|DA 200',
+'Akrilika|Arabesko(вых)|DA088', 'Akrilika|Arctic White|A 801', 'Akrilika|Ashes|A 403', 'Akrilika|Atakama(выходит)|DA 210',
+'Akrilika|Atlantida (вых)|DA083', 'Akrilika|Aurora|A 209', 'Akrilika|Baileys|M 609', 'Akrilika|Beach|A 213',
+'Akrilika|Beige Marble|M-A654', 'Akrilika|Black Frost|M-A414', 'Akrilika|Black Quartz|M-A812', 'Akrilika|Black Rock|A 402',
+'Akrilika|Blizzard Sand|A 229', 'Akrilika|Blue Ridge|A 501', 'Akrilika|Bone|A 119', 'Akrilika|Bright White|M 601',
+'Akrilika|Burled Beach|M-A653', 'Akrilika|Burned Sand|M-A628', 'Akrilika|Caesar|DA 063', 'Akrilika|Camomile|M 604',
+'Akrilika|Cannareggio|DA214', 'Akrilika|Capella    (вых)|DA087', 'Akrilika|Caribean Bay(вых)|DA081', 'Akrilika|Carnelian  (вых)|DA085',
+'Akrilika|Casera|A 003', 'Akrilika|Cereal|M 619', 'Akrilika|Cherry Wood|M 621', 'Akrilika|China Red*|A 223',
+'Akrilika|Clam Shell|M-A651', 'Akrilika|Classic Grey|A 222', 'Akrilika|Clepsydra|M 642', 'Akrilika|Clio|A 401',
+'Akrilika|Coal|A 811', 'Akrilika|Coast|KA 011', 'Akrilika|Cocktail|KA 010', 'Akrilika|Cocoa Brown|A 784',
+'Akrilika|Corall|DA086', 'Akrilika|Cuprum Wood(вых)|DA010', 'Akrilika|Dark Chocolate|KA 018', 'Akrilika|Desert Wind|M 644',
+'Akrilika|Dovetail|A 808', 'Akrilika|Drive Live|KA 028', 'Akrilika|Dusk|A 203', 'Akrilika|Eclipse|A 210',
+'Akrilika|Edelwise|A 514', 'Akrilika|Edelwise Neo|A 513', 'Akrilika|Elektra|KA 032', 'Akrilika|Everest|A 502',
+'Akrilika|Festival|A 907', 'Akrilika|Fog|M 612', 'Akrilika|Fossil|A 782', 'Akrilika|Frost Line|M 647',
+'Akrilika|Frost Pattern|M 602', 'Akrilika|Frosty White|A 313', 'Akrilika|Garnet|A 304', 'Akrilika|Glacier White|A 101',
+'Akrilika|Gloom|M 610', 'Akrilika|Golden Rye(вых)|DA209', 'Akrilika|Greenbrier|A 724', 'Akrilika|Grey Horse|DA 066',
+'Akrilika|Grigio          (вых)|KA 026', 'Akrilika|Hot|A 906', 'Akrilika|Iceberg|KA 013', 'Akrilika|Icepeak|KA 025',
+'Akrilika|Imperial Jade(вых)|DA202', 'Akrilika|Ivory Melange|A 729', 'Akrilika|Khaki Melange|A 827', 'Akrilika|King Sand|A 715',
+'Akrilika|Lavender|A 214', 'Akrilika|Lilium|M 603', 'Akrilika|Linen|M-A238', 'Akrilika|Lion Gong|M 649',
+'Akrilika|Liquor|M 606', 'Akrilika|Magma|KA 017', 'Akrilika|Mandarin|A 901', 'Akrilika|Mardi Gras|A 908',
+'Akrilika|Matterhorn|M-A626', 'Akrilika|Metallic Black|M-A415', 'Akrilika|Meteor Shower|M-A656', 'Akrilika|Meteorite|KA 015',
+'Akrilika|Midnight|A 201', 'Akrilika|Mojave|A 217', 'Akrilika|Moonstone|M 641', 'Akrilika|Mosaic|KA 012',
+'Akrilika|New Aurora|A 802', 'Akrilika|New Rosy|A 739', 'Akrilika|Night Fall|M-A655', 'Akrilika|Noblegold|KA 055',
+'Akrilika|Nocturne|A 005', 'Akrilika|Oats|M 605', 'Akrilika|Old Gold|DA 103', 'Akrilika|Oleander|M 611',
+'Akrilika|Peach Pulp|M 617', 'Akrilika|Pebble Aqua|M-A627', 'Akrilika|Pebble Beach|A 311', 'Akrilika|Pepper Ivory|A 510',
+'Akrilika|Phantom|M 645', 'Akrilika|Platinum|A 701', 'Akrilika|Polaris(вых)|DA082', 'Akrilika|Prime|DA212',
+'Akrilika|Primrose|A 216', 'Akrilika|Provence|DA215', 'Akrilika|Quartzo|M 622', 'Akrilika|Raffia|A 001',
+'Akrilika|Rain Cloud|M-A652', 'Akrilika|Rosa Zarci|A 511', 'Akrilika|Rose Cream|M 650', 'Akrilika|Rosetta|A 702',
+'Akrilika|Royal Granite|M-A657', 'Akrilika|Ruby|A 308', 'Akrilika|Sabbia|M 643', 'Akrilika|Sahara|A 703',
+'Akrilika|Sand Stone|A 204', 'Akrilika|Sand Storm|A 512', 'Akrilika|Sanded White|M-A623', 'Akrilika|Sanded Yellow|M-A624',
+'Akrilika|Sapphire|M 620', 'Akrilika|Satin Grey|M-A625', 'Akrilika|Savannah|A 518', 'Akrilika|Seafoam|A 231',
+'Akrilika|Seashell|M 608', 'Akrilika|Semalina|KA 033', 'Akrilika|Shadows|DA 204', 'Akrilika|Slancio Bone|A 413',
+'Akrilika|Slancio Dark|M-A416', 'Akrilika|Slancio Grey|A 412', 'Akrilika|Slancio White|A 411', 'Akrilika|Slate Gray|M 607',
+'Akrilika|Smoky Stone|DA 217', 'Akrilika|Snow Lotus|A 712', 'Akrilika|Speckled|M 615', 'Akrilika|Spice|A 835',
+'Akrilika|Starling|M 614', 'Akrilika|Stellar Sky|M 646', 'Akrilika|Sun|A 903', 'Akrilika|Tambora|A 002',
+'Akrilika|Tektonik|DA213', 'Akrilika|Tenne|M 616', 'Akrilika|Terra*|A 706', 'Akrilika|Timberline|A 221',
+'Akrilika|Translucent White|A 404', 'Akrilika|Travertine|M-A658', 'Akrilika|Troya|M-KA029', 'Akrilika|Universe|KA 014',
+'Akrilika|Vanilla|M-A118', 'Akrilika|Vattaro(выходит)|DA 206', 'Akrilika|Vega (вых)|DA089', 'Akrilika|Veil|DA216',
+'Akrilika|Venato|M 648', 'Akrilika|Verde|DA084', 'Akrilika|Veronika|DA 064', 'Akrilika|Vert|A 828',
+'Akrilika|Vesuvius|A 507', 'Akrilika|Wheat|M 613', 'Akrilika|Whiteout|KA 016', 'Avant|Аквитания Бланка|9200',
+'Avant|Амьен|1012', 'Avant|Анжу|9012', 'Avant|Артуа|9002', 'Avant|Бретань **|9016',
+'Avant|Бурбонне|9005', 'Avant|Бургундия|9017', 'Avant|Дижон|1000', 'Avant|Калакатта Эно|9000',
+'Avant|Клермон|1220', 'Avant|Корсика|9010', 'Avant|Ле-Ман|1108', 'Avant|Лимож|1100',
+'Avant|Лимузен|9006', 'Avant|Лотарингия|9023', 'Avant|Нанси|1260', 'Avant|Ницца|9018',
+'Avant|Орлеан|1203', 'Avant|Пикардия|1204', 'Avant|Прованс|9009', 'Avant|Пуатье|1250',
+'Avant|Руан|1240', 'Avant|Руссильон|9003', 'Avant|Савойя|9014', 'Avant|Статуарио Лилль|9100',
+'Avant|Тулуза **|1230', 'Avant|Фландрия|9007', 'Avant|Франш-Конте|9015', 'Avant|Шампань **|1102',
+'Corian|Absolute Beige|', 'Corian|Anthracite|', 'Corian|Athena Gray|', 'Corian|Aztec Gold|',
+'Corian|Beryl Blue|', 'Corian|Blooming Green|', 'Corian|Bone|', 'Corian|Cameo White|',
+'Corian|Cargo|', 'Corian|Chic Aubergine|', 'Corian|Citrus Orange|', 'Corian|Coffee Bean|',
+'Corian|Dark Brown|', 'Corian|Dawn Beige|', 'Corian|Deep Espresso|', 'Corian|Deep Gray|',
+'Corian|Deep Sable|', 'Corian|Diamond Blue|', 'Corian|Distinct Tan|', 'Corian|Dove|',
+'Corian|Dune|', 'Corian|Dusty Rose|', 'Corian|Ecru|', 'Corian|Elegant Gray|',
+'Corian|Etyheral Azure|', 'Corian|Flint|', 'Corian|Glacier White|', 'Corian|Grand Brown|',
+'Corian|Grape Green|', 'Corian|Gravel|', 'Corian|Hot|', 'Corian|Imperial Yellow|',
+'Corian|Jewel|', 'Corian|Light Green|', 'Corian|Medea|', 'Corian|Natural Gray|',
+'Corian|Neutral|', 'Corian|Noble Ecru|', 'Corian|Nocturne|', 'Corian|Pearl Gray|',
+'Corian|Raffia|', 'Corian|Royal Red|', 'Corian|Sand|', 'Corian|Serpentine Green|',
+'Corian|Sienna Brown|', 'Corian|Silt|', 'Corian|Silver Gray|', 'Corian|Taupe|',
+'Corian|Translucent White|', 'Corian|Tumbled Glass|', 'Corian|Whitecap|', 'Corian|Willow|',
+'Durasein|Alpha|DM-4005', 'Durasein|Apple|DM-6009', 'Durasein|Arctic Frost|DM-3046', 'Durasein|Bean|DM-3019',
+'Durasein|Bellingham Grey|DM-3016', 'Durasein|Bianca Sabbia|DM-5018', 'Durasein|Black Olive|DM-5071', 'Durasein|Blanca Carrera|DM-5058',
+'Durasein|Blue Mist|DM-1023', 'Durasein|Briosinki|DM-4003', 'Durasein|Brisk|DM-7003', 'Durasein|Celestial Black|DM-2507',
+'Durasein|Cheerful Yellow|DM-6002', 'Durasein|Chez Linen|DM-2005', 'Durasein|Clarity|DM-2007', 'Durasein|Clay|DM-3020',
+'Durasein|Colorado|DM-3029', 'Durasein|Concrete|DM-3018', 'Durasein|Concrete Gray|DM-1016', 'Durasein|Crema Risotto|DM-3031',
+'Durasein|Crystal Beige|DM-2018', 'Durasein|Dove|DM-3501', 'Durasein|Duomist|DM-2017', 'Durasein|Duostone|DM-2015',
+'Durasein|Ember|DM-5069', 'Durasein|Energy Orange|DM-6004', 'Durasein|Eventide|DM-5015', 'Durasein|Fire Cloud|DM-5047',
+'Durasein|Gadthena|DM-4002', 'Durasein|Glacier Ice|DM-1006', 'Durasein|Glacier White (Белый)|DM-1005', 'Durasein|Glitter Black|DM-2501',
+'Durasein|Grey Quartz|DM-1011', 'Durasein|Hickory|DM-5031', 'Durasein|Iceberg|DM-3015', 'Durasein|Light Haze|DM-5042',
+'Durasein|Light Taupe|DM-1024', 'Durasein|Limestone|DM-3005', 'Durasein|Lodestar|DM-2009', 'Durasein|Luna|DM-5014',
+'Durasein|Montagana|DM-3026', 'Durasein|Morning Air|DM-5070', 'Durasein|Naturally|DM-5013', 'Durasein|Nocturne|DM-6006',
+'Durasein|Pebble Pearl|DM-3040', 'Durasein|Pepper Mill|DM-3024', 'Durasein|Poster|DM-2031', 'Durasein|Prophecy|DM-5077',
+'Durasein|Rockaway|DM-3041', 'Durasein|Rugged|DM-1020', 'Durasein|Sahara Dune|DM-5053', 'Durasein|Sandalwood|DM-2013',
+'Durasein|Sanded Beige|DM-2002', 'Durasein|Serenity|DM-5012', 'Durasein|Starry Night|DM-3030', 'Durasein|Steel Grey|DM-1009',
+'Durasein|Suede Grey|DM-1008', 'Durasein|Triostone|DM-2014', 'Durasein|Victoria Falls|DM-5010', 'Durasein|Vitality Red|DM-6001',
+'Durasein|Winter Woods|DM-3023', 'Formax|Arctic Breath|H-1207', 'Formax|Black|J-1105', 'Formax|City Symphony|F-2425',
+'Formax|Cloud Crown|F-2110', 'Formax|Cosmic Darkness|H-1211', 'Formax|Cream Star|H-1101', 'Formax|Cream Velvet|H-1204',
+'Formax|Creamy Serenity|V-8065', 'Formax|Crystal Sky|H-1313', 'Formax|Dune|H-1209', 'Formax|Galactic Granite|F-2811',
+'Formax|Ghostly Stone|H-1312', 'Formax|Ghostly White|J-1119', 'Formax|Golden Plain|F-2109', 'Formax|Grainy Caramel|H-1632',
+'Formax|Grey|J-1110', 'Formax|Heavenly Feather|V-8067', 'Formax|Iceberg|F-2113', 'Formax|Ivory Glow|V-8008',
+'Formax|Lunar Grain|F-2422', 'Formax|Milky Haze|J-1102', 'Formax|Moon Sand|H-1218', 'Formax|Moon Symphony|V-8066',
+'Formax|Morning Dust|V-8021', 'Formax|Mountain Air|V-8063', 'Formax|Northern Dawn|V-8068', 'Formax|Polar Silk|H-1108',
+'Formax|Poppy Seeds|H-1002', 'Formax|Snow Concrete|F-2423', 'Formax|Soft Mocha|F-2111', 'Formax|Soft Ocean|H-1194',
+'Formax|Starry Sand|H-1001', 'Formax|Stone Tale|F-2401', 'Formax|Stone Whirl|H-1007', 'Formax|Stone Wind|H-1215',
+'Formax|Summer Breeze|H-1205', 'Formax|Terracotta|V-8062', 'Formax|White|J-1104', 'Formax|White Stream|V-8016',
+'Formax|Winter Grain|H-1301', 'Grandex|American Obsidian|J-509', 'Grandex|Amiata Bianca|M-610', 'Grandex|Angiari|C-809',
+'Grandex|Arctic Ice|D-314', 'Grandex|Arezzo|C-801', 'Grandex|Aspen Pie|D-307', 'Grandex|Asphalt Material|A-403',
+'Grandex|Black Pearl|M-798', 'Grandex|Business Tokio|E-609', 'Grandex|Carrara Lunar|M-720', 'Grandex|Citron Blossom|A-412',
+'Grandex|Clear Sky|S-207', 'Grandex|Cloud Concrete|M-724', 'Grandex|Cloudy Mount|A-401', 'Grandex|Coal Mine|A-421',
+'Grandex|Conrete Quartz|A-429', 'Grandex|Cotton Wool|A-410', 'Grandex|Creamy Sand|S-204', 'Grandex|Crispy Beige|S-218',
+'Grandex|Cromium Atom|A-419', 'Grandex|Crystal snowflake|S-220', 'Grandex|Cubic Mint|D-308', 'Grandex|Cut Diamond|J-504',
+'Grandex|Deep Sea|Р-197', 'Grandex|Deep Water|M-708', 'Grandex|Dirty Sand|S-201', 'Grandex|Endless Desert|A-415',
+'Grandex|English Tea|E-613', 'Grandex|Ether Mist|M-726', 'Grandex|Fair Sky|S-205', 'Grandex|Float Rock|M-710',
+'Grandex|Global Cruise|A-417', 'Grandex|Green Lime|Р-427', 'Grandex|Grigio Bianca|M-606', 'Grandex|Hazel Flow|M-701',
+'Grandex|Herbal Ash|D-310', 'Grandex|Historical Spot|A-414', 'Grandex|Hot Sand|S-210', 'Grandex|Ice-Cream|D-304',
+'Grandex|Indian Mantra|E-605', 'Grandex|Industrial Draft|A-423', 'Grandex|Iron|Р-110', 'Grandex|Lake Coast|M-705',
+'Grandex|Light Grey|Р-109', 'Grandex|Light Sand|S-209', 'Grandex|Loft Design|A-424', 'Grandex|Mango|Р-198',
+'Grandex|Marble Mirage|M-732', 'Grandex|Melted Butter|D-305', 'Grandex|Midnight Sky|S-217', 'Grandex|Milkshake|A-495',
+'Grandex|Milky Way|D-313', 'Grandex|Moon Coast|M-731', 'Grandex|Morning Coffee|D-302', 'Grandex|Mushroom Soup|D-309',
+'Grandex|Natural Sand|S-208', 'Grandex|Natural White|Р-118', 'Grandex|Neptun Trident|M-718', 'Grandex|Neve Bianca|M-607',
+'Grandex|Noble, Pearl|M-707', 'Grandex|Notte Bianca|M-605', 'Grandex|Oak Wood|A-418', 'Grandex|Obsidian Soil|M-728',
+'Grandex|Onyx gravel|A-426', 'Grandex|Peaceful Night|S-202', 'Grandex|Peach Fruit|A-405', 'Grandex|Pearl Necklace|J-505',
+'Grandex|Piacenza|C-802', 'Grandex|Pietra Absorb|D-312', 'Grandex|Poppy Seed|D-301', 'Grandex|Precious Stone|A-411',
+'Grandex|Primo|A-427', 'Grandex|Pure Beige|Р-102', 'Grandex|Pure Black|Р-105', 'Grandex|Pure Grey|Р-108',
+'Grandex|Pure Orange|Р-199', 'Grandex|Pure Red|Р-107', 'Grandex|Pure Translucent|Р-103', 'Grandex|Pure Vanilla|Р-101',
+'Grandex|Pure White|Р-104', 'Grandex|Raisined Chocolate|D-303', 'Grandex|Romantic Night|S-211', 'Grandex|Rossano|C-808',
+'Grandex|Sanded Alps|S-215', 'Grandex|Sanded Brown|S-214', 'Grandex|Saturn Ring|E-618', 'Grandex|Shrimp Crust|M-717',
+'Grandex|Silver Pearl|S-223', 'Grandex|Snow Pile|A-422', 'Grandex|Snowy Moscow|E-603', 'Grandex|Soil|D-320',
+'Grandex|South Coast|A-409', 'Grandex|Space Galaxy|A-406', 'Grandex|Spacemen Food|D-315', 'Grandex|Sparkling Sand|S-203',
+'Grandex|Sparkling Wave|M-711', 'Grandex|Stellar Depth|M-733', 'Grandex|Stylish Moon|M-712', 'Grandex|Tempest Grey|S-229',
+'Grandex|Terazzo Bianco|J-510', 'Grandex|Thunder Sky|S-212', 'Grandex|Urban Project|A-425', 'Grandex|Velvet Bean|D-318',
+'Grandex|Venice|M-727', 'Grandex|Visible Horizon|A-416', 'Grandex|Water Weed|M-703', 'Grandex|Wet Sand|S-206',
+'Grandex|Whale White|Р-119', 'Grandex|Whitesand Beach|M-713', 'Hanex|АНАЛОГ S-008 FLEXTONE|Р-019', 'Hanex|BELLASIMO KASHMERE|BL-201',
+'Hanex|BELLASIMO LINEN WHITE|BL-302', 'Hanex|BELLASIMO MACASSAR|BL-209', 'Hanex|BELLASIMO MOUNTAIN|BL-256', 'Hanex|BELLASIMO SLATE GREY|BL-206',
+'Hanex|BRIONNE WILD FIRE|B-039', 'Hanex|CASCADE BEIGE|CC-004', 'Hanex|CASCADE BLACK|CC-006', 'Hanex|CASCADE CLOUD|CC-007',
+'Hanex|CASCADE CREAM|CC-002', 'Hanex|CASCADE HAZE|CC-009', 'Hanex|CASCADE PURE GREY|CC-010', 'Hanex|CASCADE WAVE|CC-008',
+'Hanex|CASCADE WHITE|СС-005', 'Hanex|CONCRETE MODERN|CT-002', 'Hanex|CONCRETE SMOKY|CT-003', 'Hanex|DUO ARIA|T-511',
+'Hanex|DUO BLACK BEAT|D-028', 'Hanex|DUO BLACK HAZE|D-215', 'Hanex|DUO BROWN EYES|Р-007', 'Hanex|DUO CHESTNUT|T-025',
+'Hanex|DUO CORNMEAL|D-216', 'Hanex|DUO CREAM CHEESE|D-047', 'Hanex|DUO CRISP SNOW|D-217', 'Hanex|DUO CRYSTAL MIRROR|D-048',
+'Hanex|DUO CUBIC MILK|C-007', 'Hanex|DUO DESIRE|D-218', 'Hanex|DUO DIJON MUSTARD|D-214', 'Hanex|DUO GOLD BROWN|D-003',
+'Hanex|DUO GRAVITY|D-104', 'Hanex|DUO HARAMIS|T-510', 'Hanex|DUO ICE QUEEN|T-050', 'Hanex|DUO L-CUBIC|T-223',
+'Hanex|DUO LIGHT BROWN|D-012', 'Hanex|DUO LIGHT SAND|D-025', 'Hanex|DUO MARRONNIER|D-027', 'Hanex|DUO METAL GREY|Р-002',
+'Hanex|DUO MILK FROTH|D-211', 'Hanex|DUO MIST|D-007', 'Hanex|DUO NANTUCKET|D-101', 'Hanex|DUO NAVAJO|D-039',
+'Hanex|DUO NIGHT GLEAM|Р-005', 'Hanex|DUO NIGHT LIGHT|D-013', 'Hanex|DUO PURE ARCTIC|T-021', 'Hanex|DUO SEA SHORE|D-102',
+'Hanex|DUO SILVER STONE|D-001', 'Hanex|DUO SILVER WHITE|D-024', 'Hanex|DUO SOLARIS|Р-004', 'Hanex|DUO STONEFALL|D-213',
+'Hanex|DUO SUMMER SANDS|D-212', 'Hanex|DUO THETIS|T-235', 'Hanex|GALLERIA AFTER SNOW|GAM-001', 'Hanex|GALLERIA GAIA|GAD-020',
+'Hanex|GALLERIA JUNO|GAD-007', 'Hanex|GALLERIA OMEGA|GAD-003', 'Hanex|GALLERIA SAND FLOWER|GAM-004', 'Hanex|SOLO AQUEOUS Бирюзовый|S-014',
+'Hanex|SOLO BLACK|M-007', 'Hanex|SOLO CHARCOAL SKETCH|M-009', 'Hanex|SOLO EMPIRE|S-108', 'Hanex|SOLO GREY|S-006',
+'Hanex|SOLO IVORY|S-004', 'Hanex|SOLO M-RED Красный|M-003', 'Hanex|SOLO MATCHA Зеленый|M-015', 'Hanex|SOLO N-WHITE|S-008',
+'Hanex|SOLO N-WHITE 10 мм|S-008-10', 'Hanex|SOLO N-WHITE 6 мм **|S-008-6', 'Hanex|SOLO N-YELLOW Желтый|M-006', 'Hanex|SOLO STEEL|S-022',
+'Hanex|STRATUM BIANCO CLASSICO|ST-302', 'Hanex|STRATUM CARAMEL DRIZZLE|ST-205', 'Hanex|STRATUM CLARA|ST-101', 'Hanex|STRATUM MARELINHO|ST-102',
+'Hanex|STRATUM MARRON|ST-204', 'Hanex|STRATUM MORENO|ST-105', 'Hanex|STRATUM NUBLADO|ST-103', 'Hanex|STRATUM ROMANO|ST-201',
+'Hanex|STRATUM VOLARE|ST-303', 'Hanex|TRIO BROWN COOKIE|T-243', 'Hanex|TRIO BRUTUS|T-234', 'Hanex|TRIO CHARITES|T-233',
+'Hanex|TRIO CHARLES ROSE|T-206', 'Hanex|TRIO DARK KNIGHT|T-240', 'Hanex|TRIO H-SAND|T-507', 'Hanex|TRIO HARVEST|T-509',
+'Hanex|TRIO HIDDEN GLEN|T-102', 'Hanex|TRIO ICE CUBE|T-237', 'Hanex|TRIO ICE PILE|T-411', 'Hanex|TRIO L-BEAUTY|T-218',
+'Hanex|TRIO L-BLANC|T-219', 'Hanex|TRIO L-MOCHA|T-222', 'Hanex|TRIO ORGANIC COTTON|T-071', 'Hanex|TRIO QUARTZ GREY|T-105',
+'Hanex|TRIO REBECA|T-210', 'Hanex|TRIO SERENITY|T-412', 'Hanex|TRIO STONE GREY|T-239', 'Hanex|TRIO UNICON|T-212',
+'Hanex|TRIO VOCALISE|T-089', 'Hanex|VENATO BLACK DESERT|CS-502', 'Hanex|VENATO BLANC|VM-003', 'Hanex|VENATO CALACATTA GLORY|CS-501',
+'Hanex|VENATO SNOW|VM-002', 'Hanex|VENATO SPARKLE|VM-001', 'Himacs|ALLSPICE QUARTZ|G063', 'Himacs|ALPINE WHITE|S028',
+'Himacs|ALPINE WHITE UT под заказ|S928', 'Himacs|ARCTIC GRANITE|G034', 'Himacs|ARCTIC WHITE|S006', 'Himacs|AURORA ANGORA|M706',
+'Himacs|AURORA BIANCO|M606', 'Himacs|AURORA BISQUE|M612', 'Himacs|AURORA BLANC|M617', 'Himacs|AURORA BUTTERCREAM|M627',
+'Himacs|AURORA CANYON|M705', 'Himacs|AURORA COCCA|M624', 'Himacs|AURORA COTTON|M615', 'Himacs|AURORA CREAM|M607',
+'Himacs|AURORA DAYMOON|M628', 'Himacs|AURORA ECRU|M701', 'Himacs|AURORA FROST|M702', 'Himacs|AURORA GREIGE|M613',
+'Himacs|AURORA GREY|M608', 'Himacs|AURORA LINEN CREAM|M623', 'Himacs|AURORA MAGNOLIA|M707', 'Himacs|AURORA MIDNIGHT|M703',
+'Himacs|AURORA MODERN GREY|M626', 'Himacs|AURORA PAVIA|M603', 'Himacs|AURORA SABLE|M708', 'Himacs|AURORA SANREMO|M605',
+'Himacs|AURORA STONE GREY|M704', 'Himacs|AURORA TERRA|M625', 'Himacs|AURORA TORRANO|M601', 'Himacs|AURORA UMBER|M614',
+'Himacs|BAIKAL|G295', 'Himacs|BANANA|S026', 'Himacs|BEACH SAND|G048', 'Himacs|BEIGE ISLAND|G109',
+'Himacs|BLACK|S022', 'Himacs|BLACK BIRD|G047', 'Himacs|BLACK PEARL|G010', 'Himacs|CALACATTA LUNA|M801',
+'Himacs|CAPPUCCINO|G117', 'Himacs|CARAMEL|G112', 'Himacs|CHAMOMILE|G135', 'Himacs|CLAY|G114',
+'Himacs|CLOUD|G557', 'Himacs|COFFEE BROWN|S100', 'Himacs|CONCRETE GREY|S103', 'Himacs|CORONA|G110',
+'Himacs|CREAM|S009', 'Himacs|CRYSTAL BEIGE|G101', 'Himacs|DAJEELING|G136', 'Himacs|DESERT SAND|G001',
+'Himacs|DIAMOND WHITE|S034', 'Himacs|EARL GREY|G138', 'Himacs|EBONY|M553', 'Himacs|EDESSA|M501',
+'Himacs|FIERY RED|S025', 'Himacs|GEMINI|VW01', 'Himacs|GRAY|S005', 'Himacs|GRAY ONIX|G103',
+'Himacs|GREY SAND|G002', 'Himacs|ICE QUEEN|W001', 'Himacs|ICEBERG|G113', 'Himacs|INTENSE BLACK|S922',
+'Himacs|INTENSE DARK GREY|S924', 'Himacs|INTENSE GREY|S923', 'Himacs|LUNAR SAND|G108', 'Himacs|MACCHIATO|G111',
+'Himacs|MILAN|М351', 'Himacs|MOCHA GRANITE|G074', 'Himacs|MOON DUSK|W022', 'Himacs|MORNING CALM|W021',
+'Himacs|NAPLE|M904', 'Himacs|NIGHT|G503', 'Himacs|NOUGAT CREAM|S201', 'Himacs|OPAL|S302',
+'Himacs|ORANGE|S027', 'Himacs|PEAUNUT BUTTER|G100', 'Himacs|PERNA BLACK|P004', 'Himacs|PERNA WHITE|P001',
+'Himacs|PLATINUM GRANITE|G007', 'Himacs|RED QUINEA|W010', 'Himacs|ROOIBOS|G139', 'Himacs|SANATA ANA|VA01',
+'Himacs|SAND BEIGE|G195', 'Himacs|SAND GREY|G196', 'Himacs|SAND WHITE|G194', 'Himacs|SAPPHIRE|S303',
+'Himacs|SEA OAT QUARTZ|G038', 'Himacs|SHADOW|M552', 'Himacs|SHADOW QUEEN|W003', 'Himacs|SHASTA|VE26',
+'Himacs|SNOW CONCRETE|G556', 'Himacs|STAR QUEEN|W004', 'Himacs|STEEL CONCRETE|G555', 'Himacs|SWANY|G193',
+'Himacs|TAMBORA|VE01', 'Himacs|URBAN|G554', 'Himacs|VENETIAN SAND|G042', 'Himacs|WHITE|G501',
+'Himacs|WHITE QUARTZ|G004', 'Himacs|WINTER GREY|G137', 'Himacs|WINTER STELLA|G502', 'Kerrock|Adriatic blue|729',
+'Kerrock|Aibit|5061', 'Kerrock|Alabaster|1156', 'Kerrock|Apenino|1193', 'Kerrock|Aragonite|1052',
+'Kerrock|Arctic white|100', 'Kerrock|Arkose|8503', 'Kerrock|Ash grey|901', 'Kerrock|Asphalt|9200',
+'Kerrock|Azzure terrazzo|1158', 'Kerrock|Barite|5079', 'Kerrock|Basalt|5195', 'Kerrock|Beigeing|924',
+'Kerrock|Bertlanie|9904', 'Kerrock|Bisque|503', 'Kerrock|Black|909', 'Kerrock|Blue|071',
+'Kerrock|Bone|502', 'Kerrock|Brown cream|509', 'Kerrock|Calcite|5053', 'Kerrock|Charcoal|923',
+'Kerrock|Cherry|400', 'Kerrock|Cocoa glitter|5170', 'Kerrock|Colemanite|8501', 'Kerrock|Coral sand|8502',
+'Kerrock|Cosmic|9956', 'Kerrock|Cream|506', 'Kerrock|Crimson|427', 'Kerrock|Cryolite|5196',
+'Kerrock|Dark navy|730', 'Kerrock|Desert gold|5080', 'Kerrock|Desert rose|512', 'Kerrock|Diaspore|1060',
+'Kerrock|Dolomite grain|1087', 'Kerrock|Dusty white|117', 'Kerrock|Easy shaping 112|112', 'Kerrock|French vanilla|501',
+'Kerrock|Gabbro|9078', 'Kerrock|Giadelite|5083', 'Kerrock|Granulite|1055', 'Kerrock|Graphite|9070',
+'Kerrock|Gray quartzite|513', 'Kerrock|Gypsum|921', 'Kerrock|Hedenbergit|9011', 'Kerrock|Hematite|1092',
+'Kerrock|Iceland|1090', 'Kerrock|Kyanite|9081', 'Kerrock|Lavastone|9955', 'Kerrock|Leucite|9082',
+'Kerrock|Light concrete|9198', 'Kerrock|Lime|605', 'Kerrock|Luxite|8102', 'Kerrock|Manganite|9199',
+'Kerrock|Marine 178|178', 'Kerrock|Misty grey|900', 'Kerrock|Molibdenite|9095', 'Kerrock|Mustard|214',
+'Kerrock|Nero|990', 'Kerrock|Obsidian|9050', 'Kerrock|Onyx|9099', 'Kerrock|Opal brown|8901',
+'Kerrock|Oxygen blue|728', 'Kerrock|Pearl white|118', 'Kerrock|Peneapple|213', 'Kerrock|Phenakite|5075',
+'Kerrock|Pink|041', 'Kerrock|Platinum|1071', 'Kerrock|Polar white|101', 'Kerrock|Powder pink|428',
+'Kerrock|Pyrite|1093', 'Kerrock|Pyroxene|9197', 'Kerrock|Quartz|1050', 'Kerrock|Rhyolite|5194',
+'Kerrock|Salmon|426', 'Kerrock|Salt and pepper|1091', 'Kerrock|Sandstone|514', 'Kerrock|Semolina|5064',
+'Kerrock|Shamrock|633', 'Kerrock|Snow white|108', 'Kerrock|Stardust|9017', 'Kerrock|Staurolite|5155',
+'Kerrock|Storm cloud|930', 'Kerrock|Strontianite|8101', 'Kerrock|Sunrise terrazzo|1157', 'Kerrock|Tourmaline|1099',
+'Kerrock|Vanilla|500', 'Kerrock|Water stone|922', 'Kerrock|White|011', 'Kerrock|White acrylic|109',
+'Kerrock|White glitter|1194', 'Kerrock|Wollastonite|1076', 'Kerrock|Yellow|021', 'NeoMarm|Abstraction|N-593',
+'NeoMarm|Alpine White|', 'NeoMarm|Alpine White (толщина 20мм.)|', 'NeoMarm|Calacatta Bianco|NM-201', 'NeoMarm|Calacatta Blanca|NM-208',
+'NeoMarm|Calacatta Kassel|NM-206', 'NeoMarm|Calacatta Vero|NM-209', 'NeoMarm|Clay|N-218', 'NeoMarm|Cobble Brown|N-857',
+'NeoMarm|Cobble Gold|N-840', 'NeoMarm|Cobble Grey|N-810', 'NeoMarm|Cobble Ice|N-811', 'NeoMarm|Cobble Quartz|N-820',
+'NeoMarm|Crystal Beige|N-101', 'NeoMarm|Desert blow|NM-102', 'NeoMarm|Earl Grey|N-539', 'NeoMarm|Flower cloud|NM-111',
+'NeoMarm|Foggy shell|NM-110', 'NeoMarm|Gold Beach|NM-115', 'NeoMarm|Gray Onix|N-103', 'NeoMarm|Magic dust|NM-109',
+'NeoMarm|Marmo Lunar|NM-210', 'NeoMarm|Mettalic White|N-510', 'NeoMarm|Milk Snow|N-610', 'NeoMarm|Olympos Mist|NM-222',
+'NeoMarm|Optical Haze|NM-221', 'NeoMarm|Pearl drop|NM-104', 'NeoMarm|Petro bloom|NM-108', 'NeoMarm|Sahara|N-440',
+'NeoMarm|Sanded Cream|N-421', 'NeoMarm|Sanded Dust|N-430', 'NeoMarm|Sanded Grey|N-420', 'NeoMarm|Sanded Grizzle|N-159',
+'NeoMarm|Sanded Night|N-423', 'NeoMarm|Snow Queen|NM-101', 'NeoMarm|Statuario Lille|NM-207', 'NeoMarm|Volcanic Ice|NM-119',
+'NeoMarm|White|N-010', 'NeoMarm|White (толщина 20мм.)|', 'NeoMarm|White Glacier|N-612', 'NeoMarm|White Mist|NM-220',
+'Primax|Almond Amity|M-612', 'Primax|Alpine Frost|S-2150', 'Primax|Ashen Mist|F-5010', 'Primax|Aurora|M-528',
+'Primax|Azure Breeze|S-2070', 'Primax|Bali Sand|D-1050', 'Primax|Capriola|M-603', 'Primax|Carbon Depths|A-4210',
+'Primax|Celestial Beige|F-5130', 'Primax|Charcoal Haze|D-3010', 'Primax|City Breeze|F-5230', 'Primax|Cityscape Slate|A-4250',
+'Primax|Coastal Grain|D-1130', 'Primax|Coastal Wetlands|S-2060', 'Primax|Congella|M-535', 'Primax|Cosmic Cream|D-3130',
+'Primax|Cosmic Cuisine|D-3150', 'Primax|Cottone|M-614', 'Primax|Crisp Winter|D-2070', 'Primax|Crumble Cream|D-1100',
+'Primax|Dark Noise|D-2200', 'Primax|Desert Shimmer|S-2030', 'Primax|Dove Grey|D-1280', 'Primax|Earthy Sands|S-2080',
+'Primax|Ethereal Sky|S-2050', 'Primax|Fiesta|M-536', 'Primax|Freeze Cascade|F-5140', 'Primax|Frost Summit|A-4220',
+'Primax|Frosted Vanilla|D-3040', 'Primax|Frosty Glacier|D-3140', 'Primax|Fungi Mist|D-3090', 'Primax|Granite|M-613',
+'Primax|Gravelly Gray|D-2120', 'Primax|Gray Fog|S-5030', 'Primax|Grunge Asphalt|M-529', 'Primax|Horizon Vista|A-4160',
+'Primax|Ivory Sands|S-2040', 'Primax|Ivory Whisper|P-1020', 'Primax|Justice|M-707', 'Primax|Latte Lullaby|M-615',
+'Primax|Limestone|M-537', 'Primax|Linera|M-525', 'Primax|Melted Sugar|F-3030', 'Primax|Midnight Obsidian|P-1050',
+'Primax|Milky Way|M-511', 'Primax|Moon Light|M-506', 'Primax|Mosaic Frost|F-5050', 'Primax|Mountain Chill|D-5150',
+'Primax|Nebula White|D-3030', 'Primax|Night Sky|D-5110', 'Primax|Nocturnal Navy|S-2170', 'Primax|Nocturnal Onyx|S-5050',
+'Primax|Notte Bianca|M-605', 'Primax|Notte Stella|M-602', 'Primax|Oasis Glow|D-5031', 'Primax|Onyx Flurry|D-1070',
+'Primax|Opal White|M-501', 'Primax|Opalcattaa|M-504', 'Primax|Oyster Opulence|M-531', 'Primax|Pale Cloud|F-3220',
+'Primax|Pearl Essence|M-526', 'Primax|Premier Slate|A-4270', 'Primax|Pure White|S-5040', 'Primax|Pure White Ultra Flex|S-5040F',
+'Primax|Quartz Concreto|A-4290', 'Primax|Rocky Cove|F-4070', 'Primax|Sage Ash|D-3100', 'Primax|Sandalwood|M-530',
+'Primax|Sandoria|M-524', 'Primax|Sandstorm|M-533', 'Primax|Sandy Crisp|S-2180', 'Primax|Sepia|M-534',
+'Primax|Serenity|M-616', 'Primax|Sierra|M-521', 'Primax|Silky Glow|M-617', 'Primax|Silver Shards|D-3050',
+'Primax|Silver Storm|M-527', 'Primax|Snowy Taiga|F-3050', 'Primax|Soft Cotton|A-4100', 'Primax|Steel Slate|P-1100',
+'Primax|Stone Absorb|D-3120', 'Primax|Stone Salt|F-4060', 'Primax|Sunlit Dunes|S-2090', 'Primax|Tangerine|F-3040',
+'Primax|Terrazzo|F-6010', 'Primax|Tesoro|M-532', 'Primax|Timber Trail|D-4080', 'Primax|Tranquil Twilight|S-2020',
+'Primax|Twilight Serenade|S-2110', 'Primax|Urban Asphalt|A-4030', 'Primax|Urban Draft|A-4230', 'Primax|Vanilla Dust|F-3010',
+'Primax|White Gold|F-3020', 'Radianz|Acadia Brown|AC495', 'Radianz|Adirondack Birch|AB144', 'Radianz|Aleutian white|AW130',
+'Radianz|Allegheny amber|AA493', 'Radianz|Alpine umber|AE498', 'Radianz|Antigua Beach|AN230', 'Radianz|Bahama linen|BL210',
+'Radianz|Bora Bora Beige|BO214', 'Radianz|Bristol beige|BB227', 'Radianz|Columbia gray|CG910', 'Radianz|Cyprus orange|CO420',
+'Radianz|Diamond White|DW105', 'Radianz|Everest white|EW120', 'Radianz|Ferio Black|FB991', 'Radianz|Gentle Gray|GG900',
+'Radianz|Gold Canyon Gray|GG950', 'Radianz|Imperial Gray|IG910', 'Radianz|Kauai Cream|KC213', 'Radianz|Kenai pear|KP720',
+'Radianz|Kunlun Ink|KI992', 'Radianz|Luna verde|LV225', 'Radianz|Mariposa Buff|MU410', 'Radianz|Mauna loa black|MB990',
+'Radianz|Midnight Sapphire|MS980', 'Radianz|Mirama Bronze|MI780', 'Radianz|Mont blanc snow|MS141', 'Radianz|Mykonos Beige|CK230',
+'Radianz|Rangoon Black|RG994', 'Radianz|Salina Red|SR461', 'Radianz|Saltoro Clif|SC235', 'Radianz|Sechura mocha|SM499',
+'Radianz|Shasta brown|SA497', 'Radianz|St.Helens White|SH145', 'Radianz|Teton beige|TE215', 'Radianz|Toluca sand|TS495',
+'Radianz|Ural gray|UG950', 'Radianz|Venetian Bronze NEW 2017|VB450', 'Radianz|Whistler Mocha Gray NEW 2017|WM610', 'Staron|Aspen Brown|AB 632',
+'Staron|Aspen Glacier V W|AG 612', 'Staron|Aspen Gold Rush|AG 614', 'Staron|Aspen Mine|AM 633', 'Staron|Aspen Misto|AM 681',
+'Staron|Aspen Pepper|AP 640', 'Staron|Aspen Seashell|AS 642', 'Staron|Aspen Sky|AS 670', 'Staron|Aspen Snow|AS 610',
+'Staron|Bliss|SB 022', 'Staron|Bright White|BW 010', 'Staron|California Poppy|SC 052', 'Staron|Dazzling White|SD 001',
+'Staron|Fog|SF 020', 'Staron|Ivory|SI 040', 'Staron|Metallic Beach|EB 545', 'Staron|Metallic Cosmos|EC 596',
+'Staron|Metallic Galaxy|EG 595', 'Staron|Metallic Sleeksilver|ES 582', 'Staron|Metallic Yukon|EY 510', 'Staron|Mosaic Dalmatian|QD 212',
+'Staron|Mosaic Nimbus|QN 287', 'Staron|Natural|SV 041', 'Staron|Onyx|ON 095', 'Staron|Pearl|SP 011',
+'Staron|Pebble Aqua|PA 860', 'Staron|Pebble Blue|PB 870', 'Staron|Pebble Ebony|PE 814', 'Staron|Pebble Gold|PG 840',
+'Staron|Pebble Grey|PG 810', 'Staron|Pebble Ice|PI 811', 'Staron|Pebble Kernel|PK 843', 'Staron|Pebble Ponderosa|PP 868',
+'Staron|Pebble Rose|PR 850', 'Staron|Pebble Saratoga|PS 820', 'Staron|Pebble Swan|PS 813', 'Staron|Pebble Terrain|PT 857',
+'Staron|Quarry Oyster|TO 310', 'Staron|Quarry Starred|QS 288', 'Staron|Quasar White|SQ 019', 'Staron|Sanded Birch|SB 412',
+'Staron|Sanded Chestnut|SC 457', 'Staron|Sanded Cornmeal|SC 433', 'Staron|Sanded Cream|SM 421', 'Staron|Sanded Dark Nebula|DN 421',
+'Staron|Sanded Gold Dust|SG 441', 'Staron|Sanded Goose|SG 428', 'Staron|Sanded Grey|SG 420', 'Staron|Sanded Icicle|SI 414',
+'Staron|Sanded Mocha|SM 453', 'Staron|Sanded Oatmeal|SO 446', 'Staron|Sanded Onyx|SO 423', 'Staron|Sanded Sahara|SS 440',
+'Staron|Sanded Stratus|SS 418', 'Staron|Sanded Tundra|ST 482', 'Staron|Sanded Vermillion|SV 430', 'Staron|Sanded White Pepper|WP 410',
+'Staron|Steel|ST 023', 'Staron|Supreme Arctic White|VA 311', 'Staron|Supreme Beige Granite|VB 172', 'Staron|Supreme Cloudbank|VC 118',
+'Staron|Supreme Concerto|VC 157', 'Staron|Supreme Cotton White|VC 110', 'Staron|Supreme Dandelion|VD 175', 'Staron|Supreme Dawn|VD 126',
+'Staron|Supreme Desert Wind|VD 173', 'Staron|Supreme Latte Cream|VL 343', 'Staron|Supreme Loam|VL 155', 'Staron|Supreme Magnolia|VM 143',
+'Staron|Supreme Natural Bridge|VN 144', 'Staron|Supreme Noir Concrete|VN 180', 'Staron|Supreme Ocean View|VO 171', 'Staron|Supreme Odyssey|VO 173',
+'Staron|Supreme Pastoral|VP177', 'Staron|Supreme Rainier|VR173', 'Staron|Supreme Rotor Cloud|VR 322', 'Staron|Supreme Tranquil|VT115',
+'Staron|Supreme Urban Grey|VU127', 'Staron|Tempest Adamantine|FA 159', 'Staron|Tempest Blaze|FB 147', 'Staron|Tempest Bronzestar|FB 154',
+'Staron|Tempest Caviar|FС 188', 'Staron|Tempest Coffee Bean|FC 158', 'Staron|Tempest Dazzle|FD 191', 'Staron|Tempest Genesis|FG 174',
+'Staron|Tempest Glimmer|FG 144', 'Staron|Tempest Gold Leaf|FG 196', 'Staron|Tempest Horizon|FH 114', 'Staron|Tempest Igneous|FI 187',
+'Staron|Tempest Meteor|FM 111', 'Staron|Tempest Peak|FP 100', 'Staron|Tempest Prairie|FP 142', 'Staron|Tempest Rattan|FR 124',
+'Staron|Tempest Shell|FS 115', 'Staron|Tempest Shimmer|FR 148', 'Staron|Tempest Zenith|FZ 184'
+];
+const MATERIAL_CATALOG = MATERIAL_CATALOG_RAW.map(function(s){
+  const p = s.split('|');
+  return { man: p[0], name: p[1], code: p[2] || '' };
+});
+function materialLabel(e){
+  return e.code ? (e.man + ' — ' + e.name + ' (' + e.code + ')') : (e.man + ' — ' + e.name);
+}
+function fillMaterialCatalog(){
+  const dl = document.getElementById('materialCatalogList');
+  if(!dl || dl.dataset.filled === '1') return;
+  const frag = document.createDocumentFragment();
+  MATERIAL_CATALOG.forEach(function(e){
+    const opt = document.createElement('option');
+    opt.value = materialLabel(e);
+    frag.appendChild(opt);
+  });
+  dl.appendChild(frag);
+  dl.dataset.filled = '1';
+}
+function fillExtraServicesCatalog(){
+  const dl = document.getElementById('extraServicesList');
+  if(!dl || dl.dataset.filled === '1') return;
+  const frag = document.createDocumentFragment();
+  EXTRA_SERVICES.forEach(function(s){
+    const opt = document.createElement('option');
+    opt.value = s[0];
+    frag.appendChild(opt);
+  });
+  dl.appendChild(frag);
+  dl.dataset.filled = '1';
+}
+
+
+function blankSink(name){
+  return { id: sinkIdCounter++, name: name || 'Мойка', len: '', width: '', depth: '', qty: '1', model: 'zakaz' };
+}
+function sinkModelPrice(key){
+  return Math.max(0, parseFloat(sinkPrices[key]) || 0);
+}
+// Для этих моделей моек размер в КП не выводим — поле «Размер, мм» остаётся пустым
+function sinkHideSize(s){
+  return !!s && (s.model === 'podkleika' || s.model === 'nast' || s.model === 'shrp');
+}
+// Единица измерения доп. услуги из справочника (если услуга выбрана из списка)
+function extraUnitOf(ex){
+  const s = EXTRA_SERVICES.find(function(x){ return x[0] === ex.name; });
+  return s ? s[1] : '';
+}
+function sinkCostVal(s){
+  const D = Math.max(0, parseFloat(s.len) || 0);
+  const W = Math.max(0, parseFloat(s.width) || 0);
+  const G = Math.max(0, parseFloat(s.depth) || 0);
+  const qtyRaw = parseFloat(s.qty);
+  const qty = isFinite(qtyRaw) ? Math.max(0, qtyRaw) : 1;
+  // ВАЖНО (как в Excel): Пропил и ТолщинаМатериала заданы в МЕТРАХ (Лист1!CP14=CO14/1000,
+  // CP15=CO15/1000), а размеры мойки — в ММ. Формула Лист4!L3 использует их именно так.
+  const propil = (parseFloat(sinkPropil) || 0) / 1000;
+  const tolsh = (parseFloat(sheet.thickness) || 0) / 1000;
+  // Интеграция мойки (Лист4!L7 = I7*1500, I7 = MAX(1; ОКРУГЛВВЕРХ(МойкаДлина/600; 0,1)))
+  const integr = Math.round(Math.max(1, Math.ceil((D / 600) / 0.1) * 0.1) * 1500);
+  // «Вклейка мойки» — цена из базы цен (раньше было жёстко 1700)
+  const vkleika = parseFloat(sinkVkleika) || 0;
+  const coef = (parseFloat(coefficient) > 0) ? parseFloat(coefficient) : 1;
+  const priceSheetRub = Math.max(0, Math.ceil(Math.max(0, (parseFloat(materialPriceUsd) || 0) * (parseFloat(usdRate) || 0)) / 50) * 50);
+  const kleiRub = Math.ceil((parseFloat(gluePriceUsd) || 0) * (parseFloat(usdRate) || 0) / 100) * 100;
+  const areaSheet = (parseFloat(sheet.length) || 0) * (parseFloat(sheet.width) || 0) / 1000000 || 2.7816;
+  // листы материала: дно + 2 длинные стенки + 2 короткие + борта (формула Лист4!L3)
+  const L = Math.ceil(((((D + propil) * (W + propil)) + 2 * ((D + propil) * (G + propil)) + 2 * ((W - 2 * tolsh + propil) * (G + propil)) + ((2 * D + 2 * W + 4 * G) * (tolsh + propil))) / 1000000) / (areaSheet || 2.7816) / 0.25) * 0.25 + (D > 500 ? 0.25 : 0);
+  const matRub = L * priceSheetRub;
+  const modelPrice = sinkModelPrice(s.model);
+  let H;
+  if (s.model === 'zakaz'){
+    // заказная клееная: клей от листов, доп. работа (Д-600)/50*500, интеграция по длине
+    const kleiT = Math.ceil(L / 0.5);
+    const dopRab = Math.max(0, (D - 600) / 50 * 500);
+    H = Math.round((modelPrice + kleiT * kleiRub + matRub + dopRab + integr) * coef);
+  } else if (s.model === 'press' || s.model === 'lamiel'){
+    // щелевая / накладка ламель: клей от листов, доп. работа (Д-600)/600*8500, интеграция по длине
+    const kleiT = Math.ceil(L / 0.5);
+    const dopRab = Math.max(0, Math.ceil((D - 600) / 600 * 8500 / 500) * 500);
+    H = Math.round((modelPrice + kleiT * kleiRub + matRub + dopRab + integr) * coef);
+  } else if (s.model === 'podkleika'){
+    // давленная подклейка: материал 0.25 листа, клея нет, вклейка мойки, +1500
+    const base = modelPrice + priceSheetRub * 0.25 + vkleika;
+    H = Math.ceil((base + 1500) * coef / 500) * 500;
+  } else if (s.model === 'shrp'){
+    // SHIP лодочка: клей 1 тюбик, материал 0.25 листа, вклейка мойки, +1500
+    const base = modelPrice + kleiRub + priceSheetRub * 0.25 + vkleika;
+    H = Math.ceil((base + 1500) * coef / 500) * 500;
+  } else if (s.model === 'nerzh'){
+    // нерж. дном: клей 1 тюбик, материал 0.25 листа, вклейка мойки, +1500
+    const base = modelPrice + kleiRub + priceSheetRub * 0.25 + vkleika;
+    H = Math.ceil((base + 1500) * coef / 500) * 500;
+  } else if (s.model === 'nast'){
+    // клееванная настольная: материал 0.25, две доставки 1500+1500
+    const base = modelPrice + priceSheetRub * 0.25;
+    H = Math.ceil((base + 3000) * coef / 500) * 500;
+  } else {
+    // формованная: материал 0.25, вклейка мойки, +1500
+    const base = modelPrice + priceSheetRub * 0.25 + vkleika;
+    H = Math.ceil((base + 1500) * coef / 500) * 500;
+  }
+  return { L: L, mat: matRub, total: H * qty };
+}
 
 function calcAreaM2(l, w){
-  return (parseFloat(l)/1000 || 0) * (parseFloat(w)/1000 || 0);
+  return (Math.max(0, parseFloat(l) || 0) / 1000) * (Math.max(0, parseFloat(w) || 0) / 1000);
 }
 function calcItemArea(it){
-  const qty = parseFloat(it.qty) || 0;
+  const qty = Math.max(0, parseFloat(it.qty) || 0);
   return calcAreaM2(it.length, it.width) * qty;
 }
 function calcItemAreaKerf(it){
-  const qty = parseFloat(it.qty) || 0;
-  const k = parseFloat(kerf) || 0;
+  const qty = Math.max(0, parseFloat(it.qty) || 0);
+  const k = Math.max(0, parseFloat(kerf) || 0);
   const l = (parseFloat(it.length) || 0) + k;
   const w = (parseFloat(it.width) || 0) + k;
   const mainArea = calcAreaM2(l, w);
 
-  const capinosThickness = parseFloat(it.thickness) || 0;
+  const capinosThickness = Math.max(0, parseFloat(it.thickness) || 0);
   let capinosArea = 0;
   if(capinosThickness > 0){
     const capL = (parseFloat(it.length) || 0) + k;
@@ -752,7 +1517,8 @@ function sheetAreaM2(){
   return calcAreaM2(l, w);
 }
 function formatMoney(n){
-  return (Math.round(n / 50) * 50).toLocaleString('ru-RU');
+  // Округление до целого рубля: строки КП в сумме дают ровно ИТОГО
+  return (isFinite(n) ? Math.round(n) : 0).toLocaleString('ru-RU');
 }
 function formatArea(n){
   return (isFinite(n) ? n : 0).toFixed(2).replace('.', ',');
@@ -768,6 +1534,8 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
     document.getElementById('tabOrder').classList.toggle('active', tab === 'order');
     document.getElementById('tabPrice').classList.toggle('active', tab === 'price');
+    document.getElementById('tabOrders').classList.toggle('active', tab === 'orders');
+    if(tab === 'orders'){ refreshOrdersList(); }
     if(tab === 'price' && !unlocked){
       document.getElementById('pinInput').value = '';
       document.getElementById('pinError').textContent = '';
@@ -800,6 +1568,10 @@ document.getElementById('changePinBtn').addEventListener('click', () => {
   }
   const next = window.prompt('Новый PIN (4 цифры):');
   if(!next) return;
+  if(!/^\d{4}$/.test(next)){
+    window.alert('PIN должен состоять ровно из 4 цифр.');
+    return;
+  }
   pin = next;
   save();
   window.alert('PIN изменён');
@@ -807,9 +1579,13 @@ document.getElementById('changePinBtn').addEventListener('click', () => {
 
 /* ---------- Поделиться сметой ---------- */
 function buildShareText(){
-  const t = window.__calcTotals || { productsTotal: 0, installCostTotal: 0, measureCost: 0, deliveryCost: 0, totalCost: 0 };
+  updateTotalsNow(); // актуальные итоги для текста сметы
+  const t = window.__calcTotals || { productsTotal: 0, installCostTotal: 0, measureCost: 0, deliveryCost: 0, sinksTotal: 0, totalCost: 0 };
   const lines = [];
-  lines.push('Смета · камень');
+  lines.push('Смета · камень' + (currentOrder && currentOrder.kpNum ? ' · КП №' + currentOrder.kpNum : ''));
+  if(customerName.trim()) lines.push('Заказчик: ' + customerName.trim() + (customerPhone.trim() ? ', тел. ' + customerPhone.trim() : ''));
+  else if(customerPhone.trim()) lines.push('Телефон: ' + customerPhone.trim());
+  if(projectName.trim()) lines.push('Проект: ' + projectName.trim());
   lines.push('');
   items.forEach((it, idx) => {
     const area = formatArea(calcItemArea(it));
@@ -820,16 +1596,19 @@ function buildShareText(){
     lines.push(`Материал: ${materialName.trim()}`);
   }
   lines.push(`Стоимость изделий: ${formatMoney(t.productsTotal)} ₽`);
+  if (sinks.length && t.sinksTotal > 0){ lines.push(`Мойки и раковины: ${formatMoney(t.sinksTotal)} ₽`); }
   lines.push(measureEnabled ? `Замер: ${formatMoney(t.measureCost)} ₽` : 'Замер — нет');
   lines.push(installEnabled ? `Монтаж: ${formatMoney(t.installCostMargin)} ₽` : 'Монтаж — нет');
   lines.push(deliveryEnabled ? `Доставка: ${formatMoney(t.deliveryCost)} ₽` : 'Доставка — нет');
   extras.forEach(ex => {
     const price = parseFloat(ex.price) || 0;
-    if(ex.name && price > 0){ lines.push(`${ex.name}: ${formatMoney(price)} ₽`); }
+    const qty = parseFloat(ex.qty) || 1;
+    if(ex.name && price > 0){ lines.push(`${ex.name}${qty > 1 ? ' ×' + qty : ''}: ${formatMoney(price * qty)} ₽`); }
   });
   lines.push('');
   lines.push(`Площадь: ${document.getElementById('totalArea').textContent} м²`);
-  lines.push(`ИТОГО: ${formatMoney(t.totalCost)} ₽`);
+  if(productionTime.trim()) lines.push('Срок изготовления: ' + productionTime.trim());
+  lines.push(`ИТОГО: ${formatMoney(isFinite(t.displayTotal) ? t.displayTotal : t.totalCost)} ₽`);
   return lines.join('\n');
 }
 async function copyText(text){
@@ -849,33 +1628,266 @@ document.getElementById('shareBtn').addEventListener('click', async () => {
     window.alert(ok ? 'Смета скопирована в буфер обмена' : 'Поделиться недоступно в этом браузере');
   }
 });
-document.getElementById('tgShareBtn').addEventListener('click', () => {
-  const text = buildShareText();
-  // Открываем приложение Telegram напрямую со текстом сметы (без ссылки на сайт)
-  const start = Date.now();
-  window.location.href = 'tg://msg?text=' + encodeURIComponent(text);
-  // Если приложение не открылось (страница осталась видимой) — копируем в буфер
-  setTimeout(async () => {
-    if (document.visibilityState === 'visible' && Date.now() - start < 4000){
-      const ok = await copyText(text);
-      window.alert(ok
-        ? 'Telegram не открылся.\nСмета скопирована в буфер — вставь её в чат Telegram (долгое нажатие → «Вставить»).'
-        : 'Telegram не открылся, и не удалось скопировать текст.');
-    }
-  }, 1500);
-});
-document.getElementById('maxShareBtn').addEventListener('click', async () => {
-  const text = buildShareText();
-  const ok = await copyText(text);
-  window.open('https://max.ru', '_blank');
-  window.alert(ok
-    ? 'Смета скопирована в буфер.\nОткройте Max, выберите чат и вставьте текст (долгое нажатие → «Вставить»).'
-    : 'Не удалось скопировать автоматически — выделите и скопируйте текст вручную.');
-});
+/* Кнопки «Telegram» и «Max» убраны — оставлена «Поделиться сметой» */
 
 /* ---------- Коммерческое предложение (PDF через печать) ---------- */
-function buildKpHtml(){
-  const t = window.__calcTotals || { productsTotal: 0, installCostMargin: 0, measureCost: 0, deliveryCost: 0, totalCost: 0 };
+function logoCandidates(){
+  const list = ['logo.png'];
+  try{
+    if(navigator.userAgent.indexOf('Electron') !== -1){
+      const dp = new URLSearchParams(location.search).get('dataPath');
+      if(dp){ list.push('file:///' + dp.replace(/\\/g, '/') + '/logo.png'); }
+    }
+  }catch(e){ /* используем текстовый логотип */ }
+  return list;
+}
+// Номер КП: учитываем и локальный счётчик, и уже существующие файлы в общей папке
+async function nextKpNumber(){
+  let local = 0;
+  try{ local = parseInt(localStorage.getItem('stone_kp_counter'), 10) || 0; }catch(e){ local = 0; }
+  let folderMax = 0;
+  if(window.kamenAPI && window.kamenAPI.maxKpNumber){
+    try{ folderMax = parseInt(await window.kamenAPI.maxKpNumber({ folder: kpFolder || '' }), 10) || 0; }catch(e){ folderMax = 0; }
+  }
+  const n = Math.max(local, folderMax) + 1;
+  try{ localStorage.setItem('stone_kp_counter', String(n)); }catch(e){ /* не критично */ }
+  return n;
+}
+function ruDecl(n, f1, f2, f5){
+  const n10 = n % 10, n100 = n % 100;
+  if (n100 >= 11 && n100 <= 19) return f5;
+  if (n10 === 1) return f1;
+  if (n10 >= 2 && n10 <= 4) return f2;
+  return f5;
+}
+function ruNumToText(n){
+  n = Math.floor(Math.abs(n));
+  const u1 = ['', 'один','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'];
+  const u2 = ['', 'одна','две','три','четыре','пять','шесть','семь','восемь','девять'];
+  const tens = ['', 'десять','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'];
+  const hundreds = ['', 'сто','двести','триста','четыреста','пятьсот','шестьсот','семьсот','восемьсот','девятьсот'];
+  if (n === 0) return 'ноль';
+  const millions = Math.floor(n / 1000000);
+  const thousands = Math.floor((n % 1000000) / 1000);
+  const ones = n % 1000;
+  let res = '';
+  if (millions > 0){
+    res += hundreds[Math.floor(millions/100)] + ' ';
+    const m = millions % 100;
+    if (m >= 10 && m <= 19) res += u1[m] + ' миллионов ';
+    else res += tens[Math.floor(m/10)] + ' ' + u1[m%10] + ' ' + ruDecl(m%10, 'миллион','миллиона','миллионов') + ' ';
+  }
+  if (thousands > 0){
+    res += hundreds[Math.floor(thousands/100)] + ' ';
+    const t = thousands % 100;
+    if (t >= 10 && t <= 19) res += u1[t] + ' тысяч ';
+    else res += tens[Math.floor(t/10)] + ' ' + u2[t%10] + ' ' + ruDecl(t%10, 'тысяча','тысячи','тысяч') + ' ';
+  }
+  if (ones > 0){
+    res += hundreds[Math.floor(ones/100)] + ' ';
+    const o = ones % 100;
+    if (o >= 10 && o <= 19) res += u1[o] + ' ';
+    else res += tens[Math.floor(o/10)] + ' ' + u1[o%10] + ' ';
+  }
+  return res.replace(/\s+/g, ' ').trim();
+}
+function summaNds22(summa, ndsPct){
+  if (summa <= 0) return '0 (Ноль) рублей 00 копеек';
+  const pct = (ndsPct === undefined || ndsPct === null || ndsPct === '' || isNaN(ndsPct)) ? 22 : parseFloat(ndsPct);
+  summa = Math.round(summa * 100) / 100;
+  const rubles = Math.floor(summa);
+  const kopecks = Math.round((summa - rubles) * 100);
+  const nds = Math.round(summa * pct / (100 + pct) * 100) / 100;
+  const ndsRubles = Math.floor(nds);
+  const ndsKopecks = Math.round((nds - ndsRubles) * 100);
+  const rubStr = ruNumToText(rubles);
+  const ndsStr = ruNumToText(ndsRubles);
+  const rubCap = rubStr.charAt(0).toUpperCase() + rubStr.slice(1);
+  return Math.round(summa).toLocaleString('ru-RU') + ' (' + rubCap + ') ' +
+    ruDecl(rubles, 'рубль','рубля','рублей') + ' ' + String(kopecks).padStart(2,'0') + ' ' + ruDecl(kopecks, 'копейка','копейки','копеек') +
+    ', в том числе НДС (' + pct + '%) в размере ' + nds.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' (' + ndsStr + ') ' +
+    ruDecl(ndsRubles, 'рубль','рубля','рублей') + ' ' + String(ndsKopecks).padStart(2,'0') + ' ' + ruDecl(ndsKopecks, 'копейка','копейки','копеек');
+}
+async function getLogoData(){
+  if (window.kamenAPI && window.kamenAPI.getLogo){
+    try{ return await window.kamenAPI.getLogo(); }catch(e){ return null; }
+  }
+  return null;
+}
+async function getTemplateHtml(){
+  if (window.kamenAPI && window.kamenAPI.getTemplate){
+    try{ return await window.kamenAPI.getTemplate(); }catch(e){ return null; }
+  }
+  return null;
+}
+async function getWordTemplateHtml(){
+  if (window.kamenAPI && window.kamenAPI.getWordTemplate){
+    try{ return await window.kamenAPI.getWordTemplate(); }catch(e){ return null; }
+  }
+  return null;
+}
+async function buildWordHtml(kpNum, logoData, templateHtml){
+  // Word показывает data:URI-картинки в родном размере — физически приводим
+  // логотип к 6 см × 2,6 см (бокс 227×98 px при 96 dpi), пропорции сохраняются
+  logoData = await resizeLogoData(logoData, 227, 98);
+  const t = window.__calcTotals || { productsTotal: 0, installCostMargin: 0, measureCost: 0, deliveryCost: 0, sinksTotal: 0, totalCost: 0 };
+  const grand = isFinite(t.displayTotal) ? t.displayTotal : Math.round(t.totalCost || 0);
+  const date = new Date().toLocaleDateString('ru-RU');
+  const bd = 'border:1px solid #000; border-collapse:collapse;';
+  const th = 'background:#eeeeee; font-weight:bold;';
+
+  const logoHtml = logoData
+    ? '<div align="left">' +
+      '<span style="mso-no-proof:yes; width:170.1pt; height:73.7pt;">' +
+      '<img src="' + logoData + '" width="227" height="98" alt="SOUND & STONE" style="width:170.1pt; height:73.7pt; mso-wrap-style:square; mso-wrap-distance-left:9pt; mso-wrap-distance-top:4.5pt; mso-wrap-distance-right:9pt; mso-wrap-distance-bottom:4.5pt;">' +
+      '</span></div>'
+    : '<div style="width:170.1pt;"><div style="font-size:16pt; font-weight:bold; font-family:Georgia, serif;"><span style="color:#c23b32;">SOUND</span> <span style="color:#3a7ab5; font-style:italic;">&amp;</span> <span style="color:#c23b32;">STONE</span><span style="color:#c23b32; font-size:9pt; vertical-align:super;"> .RU</span></div><div style="font-size:7pt; letter-spacing:2px;">ИЗДЕЛИЯ ИЗ ИСКУССТВЕННОГО КАМНЯ</div></div>';
+
+  const rows = items.map(function(it, idx){
+    return '<tr><td align="center">' + (idx + 1) + '</td>' +
+      '<td>' + escapeHtml(it.name) + '</td>' +
+      '<td align="center">' + (it.length || 0) + '×' + (it.width || 0) + '</td>' +
+      '<td align="center">' + (it.thickness || 0) + '</td>' +
+      '<td align="center">' + (it.qty || 1) + '</td>' +
+      '<td align="center">' + formatArea(calcItemArea(it)) + '</td></tr>';
+  }).join('');
+  const itemsTable = '<table width="100%" cellspacing="0" cellpadding="6" style="' + bd + ' font-size:11pt;">' +
+    '<tr style="' + th + '"><td>№</td><td>Наименование</td><td align="center">Размер, мм</td><td align="center">Толщина, мм</td><td align="center">Кол-во</td><td align="center">Площадь, м²</td></tr>' + rows + '</table>';
+
+  let services = '';
+  // Замер/Монтаж/Доставка показываем всегда; если услуга не выбрана — «нет»
+  services += '<tr><td>Замер</td><td align="right">' + (measureEnabled ? formatMoney(t.measureCost) + ' ₽' : 'нет') + '</td></tr>';
+  services += '<tr><td>Монтаж</td><td align="right">' + (installEnabled ? formatMoney(t.installCostMargin) + ' ₽' : 'нет') + '</td></tr>';
+  services += '<tr><td>Доставка</td><td align="right">' + (deliveryEnabled ? formatMoney(t.deliveryCost) + ' ₽' : 'нет') + '</td></tr>';
+  extras.forEach(function(ex){
+    const p = parseFloat(ex.price) || 0, q = parseFloat(ex.qty) || 1;
+    if(ex.name && p > 0){
+      const u = extraUnitOf(ex);
+      services += '<tr><td>' + escapeHtml(ex.name) + (u ? ' (' + escapeHtml(u) + ')' : '') + ' × ' + q + '</td><td align="right">' + formatMoney(p * q) + ' ₽</td></tr>';
+    }
+  });
+
+  const sinkRows = sinks.map(function(s, idx){
+    const c = sinkCostVal(s);
+    const model = (SINK_MODELS.find(function(m){ return m[0] === s.model; }) || ['', ''])[1];
+    const sizeStr = sinkHideSize(s) ? '' : ((s.len || 0) + '×' + (s.width || 0) + '×' + (s.depth || 0));
+    return '<tr><td align="center">' + (idx + 1) + '</td>' +
+      '<td>' + escapeHtml(model) + '</td>' +
+      '<td align="center">' + sizeStr + '</td>' +
+      '<td align="center">' + (s.qty || 1) + '</td>' +
+      '<td align="right">' + formatMoney(c.total) + ' ₽</td></tr>';
+  }).join('');
+  const sinksTable = sinks.length
+    ? '<table width="100%" cellspacing="0" cellpadding="6" style="' + bd + ' font-size:11pt; margin-top:8pt;">' +
+      '<tr style="' + th + '"><td>№</td><td>Модель</td><td align="center">Размер, мм</td><td align="center">Кол-во</td><td align="right">Стоимость, ₽</td></tr>' + sinkRows + '</table>'
+    : '';
+  const sinksLine = sinks.length ? '<tr><td>Мойки и раковины</td><td align="right">' + formatMoney(t.sinksTotal) + ' ₽</td></tr>' : '';
+
+  const totalsTable = '<table width="100%" cellspacing="0" cellpadding="4" style="font-size:11pt; margin-top:8pt;">' +
+    '<tr><td>Стоимость изделий</td><td align="right">' + formatMoney(t.productsTotal) + ' ₽</td></tr>' +
+    sinksLine + services +
+    '<tr><td colspan="2" style="border-top:2px solid #000;"></td></tr>' +
+    '<tr><td style="font-size:14pt; font-weight:bold;">ИТОГО</td><td align="right" style="font-size:14pt; font-weight:bold;">' + formatMoney(grand) + ' ₽</td></tr></table>';
+
+  // Варианты оплаты и реквизиты (простые строки, без таблиц)
+  const ipPct = parseFloat(payIpPercent) || 0, oooPct = parseFloat(payOooPercent) || 0;
+  const ru500 = function(x){ return x > 0 ? Math.ceil(x / 500) * 500 : 0; };
+  // Варианты оплаты: цены в отдельной фиксированной колонке (ровно друг под другом)
+  const payRow = function(label, money){
+    return '<tr><td style="padding:1pt 0;">' + label + '</td>' +
+      '<td style="width:110pt; padding:1pt 0 1pt 10pt; white-space:nowrap;"><b>' + money + ' ₽</b></td></tr>';
+  };
+  const payments = '<div style="margin-top:10pt;">' +
+    '<p style="font-weight:bold; margin:0 0 4pt;">Варианты оплаты:</p>' +
+    '<table cellspacing="0" cellpadding="0" style="font-size:11pt; border-collapse:collapse;">' +
+    payRow('Стоимость заказа при оплате наличными:', formatMoney(grand)) +
+    payRow('Безналичная оплата на ИП без НДС:', formatMoney(ru500(grand * (1 + ipPct / 100)))) +
+    payRow('Безналичная оплата на ООО с НДС ' + oooPct + '%:', formatMoney(ru500(grand * (1 + oooPct / 100)))) +
+    '</table></div>';
+
+  const requisites = '<div style="margin-top:14pt;">' +
+    '<p style="font-weight:bold; margin:0 0 4pt;">Реквизиты:</p>' +
+    '<p style="font-size:10pt; margin:1pt 0;">ИП Фролов Андрей Валентинович · ИНН 773604168125 · ОГРНИП 319774600071022</p>' +
+    '<p style="font-size:10pt; margin:1pt 0;">Свидетельство о регистрации: №494645273 от 05.02.2019 · Адрес: 119296, г. Москва, Ленинский пр. 67-153</p>' +
+    '<p style="font-size:10pt; margin:1pt 0;">БИК: 044525593 в АО «АЛЬФА-БАНК» Г. Москва · Р/счет: 40802810102300003649 · Корр/счет: 30101810200000000593</p>' +
+    '<p style="font-size:10pt; margin:1pt 0;">Подпись: ______________________________ / Фролов А.В.</p>' +
+    '</div>';
+
+  const custParts = [];
+  if(customerName.trim()) custParts.push(escapeHtml(customerName.trim()));
+  if(customerPhone.trim()) custParts.push('тел. ' + escapeHtml(customerPhone.trim()));
+  const customerLine = custParts.length ? '<p style="margin:0 0 6pt;"><b>Заказчик:</b> ' + custParts.join(', ') + '</p>' : '';
+  const projectLine = (projectName && projectName.trim()) ? '<p style="margin:0 0 6pt;"><b>Проект:</b> ' + escapeHtml(projectName.trim()) + '</p>' : '';
+  const managerLine = (managerName && managerName.trim()) ? '<p style="margin:0 0 6pt;"><b>Менеджер:</b> ' + escapeHtml(managerName.trim()) + '</p>' : '';
+  const materialLine = (materialName && materialName.trim()) ? '<p style="font-weight:bold; margin:0 0 8pt;">Материал: ' + escapeHtml(materialName.trim()) + '</p>' : '';
+  const termLine = (productionTime && productionTime.trim()) ? '<p style="margin:8pt 0 0;"><b>Срок изготовления:</b> ' + escapeHtml(productionTime.trim()) + '</p>' : '';
+
+  const terms = '<div style="margin-top:12pt;">' +
+    '<p style="font-size:10pt; margin:2pt 0;">****Расчет предварительный. В случае изменения размеров после замера стоимость может измениться.</p>' +
+    '<p style="font-size:10pt; margin:2pt 0;">✓ Окончательная стоимость заказа рассчитывается после контрольного замера и подтвержденного чертежа.</p>' +
+    '<p style="font-size:10pt; margin:2pt 0;">✓ Внеплановый дополнительный выезд монтажной бригады — 5000 рублей.</p>' +
+    '<p style="font-size:10pt; margin:2pt 0;">✓ Дополнительный выезд на замер — 4000 рублей.</p>' +
+    '<p style="font-size:10pt; margin:2pt 0;">✓ Гарантия на изделия — 12 месяцев.</p>' +
+    '<p style="font-size:10pt; margin:2pt 0;">✓ Учитывайте вес изделий из камня при проектировании и изготовлении мебельных (опорных) конструкций.</p>' +
+    '</div>';
+  const sumWords = '<p style="font-size:10pt; margin:6pt 0 0;">' + summaNds22(grand, oooPct) + '</p>';
+  const note = '<p style="font-size:10pt; margin-top:14pt;">Цены действительны в течение 7 дней с даты предложения.</p>';
+
+  // Собираем карту замен для редактируемого Word-шаблона
+  const map = [
+    ['{{ЛОГОТИП_ФАЙЛ}}', logoData || ''],
+    ['{{ЛОГОТИП}}', logoHtml],
+    ['{{НОМЕР}}', String(kpNum)],
+    ['{{ДАТА}}', date],
+    ['{{ЗАКАЗЧИК}}', customerLine],
+    ['{{ПРОЕКТ}}', projectLine],
+    ['{{МЕНЕДЖЕР}}', managerLine],
+    ['{{МАТЕРИАЛ}}', materialLine],
+    ['{{МЕНЕДЖЕР_ИМЯ}}', escapeHtml((managerName || '').trim())],
+    ['{{МАТЕРИАЛ_ИМЯ}}', escapeHtml((materialName || '').trim())],
+    ['{{СРОК_ТЕКСТ}}', escapeHtml((productionTime || '').trim())],
+    ['{{ОПЛАТА_НАЛИЧНЫЕ}}', formatMoney(grand) + ' ₽'],
+    ['{{ОПЛАТА_ИП}}', formatMoney(ru500(grand * (1 + ipPct / 100))) + ' ₽'],
+    ['{{ОПЛАТА_ООО}}', formatMoney(ru500(grand * (1 + oooPct / 100))) + ' ₽'],
+    ['{{ОПЛАТА_ООО_ПРОЦ}}', String(oooPct)],
+    ['{{ПОЗИЦИИ_ТАБЛИЦА}}', itemsTable],
+    ['{{МОЙКИ_ТАБЛИЦА}}', sinksTable],
+    ['{{ИТОГОВАЯ_ТАБЛИЦА}}', totalsTable],
+    ['{{ПЛАТЕЖИ}}', payments],
+    ['{{СУММА_ПРОПИСЬЮ}}', sumWords],
+    ['{{СРОК}}', termLine],
+    ['{{ПУНКТЫ}}', terms],
+    ['{{ПРИМЕЧАНИЕ}}', note],
+    ['{{РЕКВИЗИТЫ}}', requisites],
+    ['{{СТОИМОСТЬ_ИЗДЕЛИЙ}}', formatMoney(t.productsTotal) + ' ₽'],
+    ['{{МОЙКИ_СТРОКА}}', sinksLine],
+    ['{{УСЛУГИ_СТРОКИ}}', services],
+    ['{{ИТОГО}}', formatMoney(grand) + ' ₽']
+  ];
+  // Если пользователь положил свой Word-шаблон — используем его
+  if (templateHtml && /\{\{[A-ZА-ЯЁ_]+\}\}/.test(templateHtml)) {
+    let out = templateHtml;
+    for (const pair of map) { out = out.split(pair[0]).join(pair[1]); }
+    return out;
+  }
+
+  return '<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\n<title>Коммерческое предложение № ' + kpNum + '</title>\n</head>\n' +
+    '<body style="font-family:Arial, sans-serif; color:#000; font-size:12pt; margin:0;">' +
+    '<table width="100%" cellspacing="0" cellpadding="0" border="0"><tr>' +
+    '<td width="62%" valign="top">' + logoHtml + '</td>' +
+    '<td valign="top" align="right" style="font-size:10pt; line-height:1.5;">г. Москва, п. Успенское, д. 2, стр. 140, 4 эт. офис 414<br>Телеграм: +7 (495) 722-5420; +7 (499) 110-4951<br>WhatsApp: +7 (901) 747-3310<br>Web: www.soundsnd.ru<br>E-mail: sales@soundsnd.ru</td>' +
+    '</tr></table>' +
+    '<hr style="border:1px solid #000;">' +
+    '<h1 style="font-size:18pt; margin:0 0 2pt;">Коммерческое предложение № ' + kpNum + '</h1>' +
+    '<p style="font-size:10pt; margin:0 0 10pt;">от ' + date + '</p>' +
+    customerLine + projectLine + managerLine + materialLine +
+    itemsTable + sinksTable + totalsTable + payments + termLine + sumWords + terms + note + requisites +
+    '</body>\n</html>';
+}
+
+function buildKpHtml(kpNum, logoData, templateHtml){
+  const t = window.__calcTotals || { productsTotal: 0, installCostMargin: 0, measureCost: 0, deliveryCost: 0, sinksTotal: 0, totalCost: 0 };
+  const grand = isFinite(t.displayTotal) ? t.displayTotal : Math.round(t.totalCost || 0);
   const date = new Date().toLocaleDateString('ru-RU');
   const rows = items.map((it, idx) => `
       <tr>
@@ -887,59 +1899,250 @@ function buildKpHtml(){
         <td class="c">${formatArea(calcItemArea(it))}</td>
       </tr>`).join('');
   let services = '';
-  if(measureEnabled){ services += `<tr><td>Замер</td><td class="r">${formatMoney(t.measureCost)} ₽</td></tr>`; }
-  if(installEnabled){ services += `<tr><td>Монтаж</td><td class="r">${formatMoney(t.installCostMargin)} ₽</td></tr>`; }
-  if(deliveryEnabled){ services += `<tr><td>Доставка</td><td class="r">${formatMoney(t.deliveryCost)} ₽</td></tr>`; }
+  // Замер/Монтаж/Доставка показываем всегда; если услуга не выбрана — «нет»
+  services += `<tr><td>Замер</td><td class="r">${measureEnabled ? formatMoney(t.measureCost) + ' ₽' : 'нет'}</td></tr>`;
+  services += `<tr><td>Монтаж</td><td class="r">${installEnabled ? formatMoney(t.installCostMargin) + ' ₽' : 'нет'}</td></tr>`;
+  services += `<tr><td>Доставка</td><td class="r">${deliveryEnabled ? formatMoney(t.deliveryCost) + ' ₽' : 'нет'}</td></tr>`;
   extras.forEach(ex => {
     const price = parseFloat(ex.price) || 0;
-    if(ex.name && price > 0){ services += `<tr><td>${escapeHtml(ex.name)}</td><td class="r">${formatMoney(price)} ₽</td></tr>`; }
+    const qty = parseFloat(ex.qty) || 1;
+    if(ex.name && price > 0){
+      const u = extraUnitOf(ex);
+      services += `<tr><td>${escapeHtml(ex.name)}${u ? ' (' + escapeHtml(u) + ')' : ''} × ${qty}</td><td class="r">${formatMoney(price * qty)} ₽</td></tr>`;
+    }
   });
   const materialLine = (materialName && materialName.trim())
-    ? `<p class="material">Материал: ${escapeHtml(materialName.trim())}</p>`
+    ? `<p class="mtr">Материал: ${escapeHtml(materialName.trim())}</p>`
     : '';
+  const custParts = [];
+  if(customerName.trim()){ custParts.push(escapeHtml(customerName.trim())); }
+  if(customerPhone.trim()){ custParts.push('тел. ' + escapeHtml(customerPhone.trim())); }
+  const customerLine = custParts.length ? `<p class="customer"><b>Заказчик:</b> ${custParts.join(', ')}</p>` : '';
+  const termLine = (productionTime && productionTime.trim())
+    ? `<p class="term"><b>Срок изготовления:</b> ${escapeHtml(productionTime.trim())}</p>`
+    : '';
+  const projectLine = (projectName && projectName.trim())
+    ? `<p class="customer"><b>Проект:</b> ${escapeHtml(projectName.trim())}</p>`
+    : '';
+  const managerLine = (managerName && managerName.trim())
+    ? `<p class="mgr">Менеджер: ${escapeHtml(managerName.trim())}</p>`
+    : '';
+  // Варианты оплаты: проценты берутся из «Базы цен», суммы округляются вверх до 500 ₽
+  const ipPct = parseFloat(payIpPercent) || 0;
+  const oooPct = parseFloat(payOooPercent) || 0;
+  const roundUp500 = function(x){ return x > 0 ? Math.ceil(x / 500) * 500 : 0; };
+  const payCash = grand;
+  const payIp = roundUp500(grand * (1 + ipPct / 100));
+  const payOoo = roundUp500(grand * (1 + oooPct / 100));
+  // Оплата (слева, суммы красным как в Word-версии) + скидки (справа)
+  const paymentsBlock = `
+  <table class="paytbl"><tr>
+    <td>
+      <p class="pay-title">Варианты оплаты:</p>
+      <table class="pay-lines">
+        <tr><td>Стоимость заказа при оплате наличными:</td><td class="pr"><b class="red">${formatMoney(payCash)} ₽</b></td></tr>
+        <tr><td>Безналичная оплата на ИП без НДС:</td><td class="pr"><b class="red">${formatMoney(payIp)} ₽</b></td></tr>
+        <tr><td>Безналичная оплата на ООО с НДС ${oooPct}%:</td><td class="pr"><b class="red">${formatMoney(payOoo)} ₽</b></td></tr>
+      </table>
+    </td>
+    <td class="disc">
+      <p class="pay-title">Скидки на продукцию:</p>
+      <p class="disc-link">https://omoikiri.su</p>
+      <p class="disc-link">https://interstone.moyki.su</p>
+      <p class="disc-link">https://florentina.ru/</p>
+    </td>
+  </tr></table>`;
+  const requisitesBlock = `
+  <div class="req">
+    <p class="req-title">Реквизиты:</p>
+    <p class="req-line">ИП Фролов Андрей Валентинович</p>
+    <p class="req-line">· ИНН 773604168125, ОГРНИП 319774600071022 Свидетельство о регистрации: №494645273 от 05.02.2019</p>
+    <p class="req-line">· Адрес: 119296, г. Москва, ул. Угрежская ул. д. 2с149</p>
+    <p class="req-line">· БИК: 044525593 в АО «АЛЬФА-БАНК» г. Москва</p>
+    <p class="req-line">· Р/счет: 40802810102300003649, Корр/счет: 30101810200000000593&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Подпись: ___________ / Фролов А.В.</p>
+  </div>`;
+  const logoHtml = logoData
+    ? `<img src="${logoData}" style="max-height:90px; max-width:100%; object-fit:contain; object-position:left center;">`
+    : `<div style="font-size:24px; font-weight:bold; font-family:Georgia, serif;">
+          <span style="color:#c23b32;">SOUND</span> <span style="color:#3a7ab5; font-style:italic;">&amp;</span> <span style="color:#c23b32;">STONE</span><span style="color:#c23b32; font-size:12px; vertical-align:super;"> .RU</span>
+        </div>
+        <div style="font-size:10px; letter-spacing:2.5px; color:#444; margin-top:2px;">ИЗДЕЛИЯ ИЗ ИСКУССТВЕННОГО КАМНЯ</div>`;
+  const itemsTable = `
+  <table class="items">
+    <thead>
+      <tr><th>№</th><th>Наименование</th><th>Размер, мм</th><th>Толщина, мм</th><th>Кол-во</th><th>Площадь, м²</th></tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+  const termsBlock = `
+  <div class="terms">
+    <p class="pre-calc">****Расчет предварительный. В случае изменения размеров после замера стоимость может измениться.</p>
+    <p><span class="check">✓</span> Окончательная стоимость заказа рассчитывается после контрольного замера и подтвержденного чертежа.</p>
+    <p><span class="check">✓</span> Внеплановый дополнительный выезд монтажной бригады — 5000 рублей.</p>
+    <p><span class="check">✓</span> Дополнительный выезд на замер — 4000 рублей.</p>
+    <p><span class="check">✓</span> Гарантия на изделия — 12 месяцев.</p>
+    <p><span class="check">✓</span> Учитывайте вес изделий из камня при проектировании и изготовлении мебельных (опорных) конструкций.</p>
+  </div>`;
+  const sinkRows = sinks.map(function(s, idx){
+    const qty = parseFloat(s.qty) || 1;
+    const c = sinkCostVal(s);
+    const sizeStr = sinkHideSize(s) ? '' : (`${s.len || 0}×${s.width || 0}${s.depth ? '×' + s.depth : ''}`);
+    return `<tr>
+        <td class="c">${idx + 1}</td>
+        <td>${escapeHtml(s.model && (SINK_MODELS.find(function(m){ return m[0] === s.model; }) || ['',''])[1])}</td>
+        <td class="c">${sizeStr}</td>
+        <td class="c">${qty}</td>
+        <td class="r">${formatMoney(c.total)} ₽</td>
+      </tr>`;
+  }).join('');
+  const sinksTable = sinks.length ? `
+  <table class="items">
+    <thead><tr><th>№</th><th>Модель мойки / раковины</th><th>Размер, мм</th><th>Кол-во</th><th>Стоимость</th></tr></thead>
+    <tbody>${sinkRows}</tbody>
+  </table>` : '';
+  const sinksLine = sinks.length ? `<tr><td>Мойки и раковины</td><td class="r">${formatMoney(t.sinksTotal)} ₽</td></tr>` : '';
+  const totalsTable = `
+  <table class="totals">
+    <tr><td>Стоимость изделий</td><td class="r">${formatMoney(t.productsTotal)} ₽</td></tr>
+    ${sinksLine}
+    ${services}
+    <tr class="grand"><td>ИТОГО</td><td class="r">${formatMoney(grand)} ₽</td></tr>
+  </table>`;
+  const map = [
+    ['{{НОМЕР}}', String(kpNum)],
+    ['{{ДАТА}}', date],
+    ['{{ЗАКАЗЧИК}}', customerLine],
+    ['{{ПРОЕКТ}}', projectLine],
+    ['{{МЕНЕДЖЕР}}', managerLine],
+    ['{{МАТЕРИАЛ}}', materialLine],
+    ['{{ЛОГОТИП}}', logoHtml],
+    ['{{МЕНЕДЖЕР_ИМЯ}}', escapeHtml((managerName || '').trim())],
+    ['{{МАТЕРИАЛ_ИМЯ}}', escapeHtml((materialName || '').trim())],
+    ['{{СРОК_ТЕКСТ}}', escapeHtml((productionTime || '').trim())],
+    ['{{ОПЛАТА_НАЛИЧНЫЕ}}', formatMoney(payCash) + ' ₽'],
+    ['{{ОПЛАТА_ИП}}', formatMoney(payIp) + ' ₽'],
+    ['{{ОПЛАТА_ООО}}', formatMoney(payOoo) + ' ₽'],
+    ['{{ОПЛАТА_ООО_ПРОЦ}}', String(oooPct)],
+    ['{{ПОЗИЦИИ_ТАБЛИЦА}}', itemsTable],
+    ['{{МОЙКИ_ТАБЛИЦА}}', sinksTable],
+    ['{{ИТОГОВАЯ_ТАБЛИЦА}}', totalsTable],
+    ['{{ПЛАТЕЖИ}}', paymentsBlock],
+    ['{{РЕКВИЗИТЫ}}', requisitesBlock],
+    ['{{СУММА_ПРОПИСЬЮ}}', `<p class="sum-words">${summaNds22(grand, oooPct)}</p>`],
+    ['{{СРОК}}', termLine],
+    ['{{ПУНКТЫ}}', termsBlock],
+    ['{{ПРИМЕЧАНИЕ}}', '<p class="note">Цены действительны в течение 7 дней с даты предложения.</p>'],
+    ['{{СТОИМОСТЬ_ИЗДЕЛИЙ}}', formatMoney(t.productsTotal) + ' ₽'],
+    ['{{МОЙКИ_СТРОКА}}', sinksLine],
+    ['{{УСЛУГИ_СТРОКИ}}', services],
+    ['{{ИТОГО}}', formatMoney(grand) + ' ₽']
+  ];
+  if (templateHtml && (templateHtml.indexOf('{{ИТОГОВАЯ_ТАБЛИЦА}}') !== -1 || templateHtml.indexOf('{{ПОЗИЦИИ_ТАБЛИЦА}}') !== -1)){
+    let out = templateHtml;
+    for (const pair of map){ out = out.split(pair[0]).join(pair[1]); }
+    return out;
+  }
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Коммерческое предложение</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Коммерческое предложение № ${kpNum}</title>
 <style>
-  @page { size: A4; margin: 16mm; }
+  @page { size: A4; margin: 8mm 9mm; }
   * { box-sizing: border-box; }
-  body { font-family: Arial, 'Segoe UI', sans-serif; color: #173934; margin: 0; }
-  h1 { font-size: 22px; margin: 0 0 2px; color: #0f4a42; }
-  .sub { font-size: 12px; color: #6f8b86; margin: 0 0 16px; }
-  .material { font-size: 14px; font-weight: bold; margin: 0 0 14px; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-  th { background: #eef5f4; text-align: left; font-size: 12px; padding: 8px; border: 1px solid #d9e6e3; }
-  td { font-size: 13px; padding: 8px; border: 1px solid #d9e6e3; }
-  .c { text-align: center; }
-  .r { text-align: right; white-space: nowrap; }
-  .totals { margin-top: 4px; }
-  .totals td { border: none; border-bottom: 1px solid #eef2f1; padding: 6px 8px; font-size: 13px; }
-  .grand td { border-top: 2px solid #0f4a42; border-bottom: none; font-size: 17px; font-weight: bold; color: #0f4a42; padding-top: 10px; }
-  .note { font-size: 11px; color: #6f8b86; margin-top: 24px; }
+  body { font-family:'Times New Roman', 'PT Serif', serif; font-size:14px; line-height:1.28; color:#000; margin:0; }
+  h1 { font-size:18px; font-weight:bold; text-align:center; margin:0 0 6px; color:#000; }
+  .customer { font-size:14px; margin:0 0 3px; }
+  .mgr { font-size:14px; margin:0 0 3px; }
+  .mtr { font-size:14px; font-weight:bold; margin:0 0 6px; }
+  .term { font-size:14px; margin:7px 0 0; }
+  .terms { margin-top:9px; }
+  .terms p { font-size:12.7px; margin:2px 0; line-height:1.35; color:#000; }
+  .check { color:#00A550; font-weight:bold; font-family:'Segoe UI Symbol','DejaVu Sans',sans-serif; }
+  .pre-calc { font-weight:bold; }
+  table.head { width:100%; border-collapse:collapse; }
+  table.head td { border:none; padding:0; vertical-align:top; }
+  .logo-cell { width:55%; }
+  .logo-cell img { max-height:90px; max-width:100%; object-fit:contain; object-position:left center; }
+  .contacts { width:45%; font-size:14px; line-height:1.4; text-align:right; color:#000; }
+  .c-web { color:#0070C0; font-style:italic; font-weight:bold; }
+  .rule-line { border:none; border-top:1px solid #000; margin:5px 0 8px; }
+  table.items { width:100%; border-collapse:collapse; margin:3px 0 8px; }
+  th { background:#eeeeee; border-top:1px solid #000; text-align:center; font-size:14px; padding:5px 4px; color:#000; }
+  th:nth-child(2) { text-align:left; }
+  td { font-size:14px; padding:4px 4px; text-align:center; color:#000; }
+  td:nth-child(2) { text-align:left; }
+  table.items tr:last-child td { border-bottom:1px solid #000; }
+  .c { text-align:center; }
+  .r { text-align:right; white-space:nowrap; }
+  table.totals { margin-top:2px; width:100%; border-collapse:collapse; }
+  table.totals td { border:none; padding:2px 4px; font-size:14px; }
+  .grand td { border-top:1px solid #000; font-weight:bold; padding-top:5px; }
+  .note { font-size:14px; color:#0070C0; margin-top:8px; font-weight:bold; font-style:italic; }
+  table.paytbl { width:100%; border-collapse:collapse; margin-top:7px; }
+  table.paytbl td { vertical-align:top; border-top:1px solid #000; padding:5px 6px 2px 0; }
+  table.paytbl td.disc { width:30%; padding-left:14px; }
+  .pay-title { font-size:14px; font-weight:bold; margin:0 0 2px; color:#000; }
+  .pay-line { font-size:14px; margin:2px 0; color:#000; }
+  table.pay-lines { width:100%; border-collapse:collapse; }
+  table.pay-lines td { font-size:14px; padding:2px 0; vertical-align:top; text-align:left; border:none; }
+  table.pay-lines td.pr { width:90px; padding-left:14px; white-space:nowrap; }
+  .red { color:red; }
+  .disc-link { font-size:14px; margin:2px 0; color:#0070C0; }
+  .req { margin-top:10px; width:100%; page-break-inside:avoid; }
+  .req-title { font-size:14px; font-weight:bold; margin:0 0 2px; color:#000; }
+  .req-line { font-size:12.7px; line-height:1.35; margin:2px 0; color:#000; }
 </style>
 </head>
 <body>
-  <h1>Коммерческое предложение</h1>
-  <p class="sub">от ${date}</p>
+  <table class="head"><tr>
+    <td class="logo-cell">
+      ${logoHtml}
+    </td>
+    <td class="contacts">
+      <b>г. Москва, ул. Угрежская, д. 2, стр. 149, 4 эт. оф.414</b><br>
+      Telegram: <b>+7 (495) 225-5420; +7 (499) 110-4951</b><br>
+      WhatsApp: <b>+7 (901) 747-9310</b><br>
+      Web:<span class="c-web"> www.soundst.ru</span><br>
+      E-mail: <b><span class="c-web">sales@soundst.ru</span></b>
+    </td>
+  </tr></table>
+  <hr class="rule-line">
+  <h1>Коммерческое предложение № ${kpNum} от ${date}</h1>
+  ${customerLine}
+  ${projectLine}
+  ${managerLine}
   ${materialLine}
-  <table>
+  <table class="items">
     <thead>
-      <tr><th>№</th><th>Наименование</th><th>Размер, мм</th><th>Толщ., мм</th><th>Кол-во</th><th>Площадь, м²</th></tr>
+      <tr><th>№</th><th>Наименование</th><th>Размер, мм</th><th>Толщина, мм</th><th>Кол-во</th><th>Площадь, м²</th></tr>
     </thead>
     <tbody>${rows}</tbody>
   </table>
+  ${sinksTable}
   <table class="totals">
     <tr><td>Стоимость изделий</td><td class="r">${formatMoney(t.productsTotal)} ₽</td></tr>
+    ${sinksLine}
     ${services}
     <tr class="grand"><td>ИТОГО</td><td class="r">${formatMoney(t.totalCost)} ₽</td></tr>
   </table>
-  <p class="note">Цены действительны в течение 14 дней с даты предложения.</p>
+  ${paymentsBlock}
+  ${termLine}
+  <div class="terms">
+    <p class="pre-calc">****Расчет предварительный. В случае изменения размеров после замера стоимость может измениться.</p>
+    <p><span class="check">✓</span> Окончательная стоимость заказа рассчитывается после контрольного замера и подтвержденного чертежа.</p>
+    <p><span class="check">✓</span> Внеплановый дополнительный выезд монтажной бригады — 5000 рублей.</p>
+    <p><span class="check">✓</span> Дополнительный выезд на замер — 4000 рублей.</p>
+    <p><span class="check">✓</span> Гарантия на изделия — 12 месяцев.</p>
+    <p><span class="check">✓</span> Учитывайте вес изделий из камня при проектировании и изготовлении мебельных (опорных) конструкций.</p>
+  </div>
+  <p class="note">Цены действительны в течение 7 дней с даты предложения.</p>
+  ${requisitesBlock}
 </body>
 </html>`;
 }
-function printKp(){
+function printIframe(html){
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
   iframe.style.right = '0';
@@ -950,7 +2153,7 @@ function printKp(){
   document.body.appendChild(iframe);
   const doc = iframe.contentWindow.document;
   doc.open();
-  doc.write(buildKpHtml());
+  doc.write(html);
   doc.close();
   iframe.contentWindow.addEventListener('afterprint', () => {
     iframe.remove();
@@ -960,16 +2163,785 @@ function printKp(){
     iframe.contentWindow.print();
   }, 350);
 }
-document.getElementById('pdfBtn').addEventListener('click', () => {
-  printKp();
+/* Кнопка «КП в PDF» убрана — PDF создаётся при нажатии «Сохранить заказ» (saveKpPdfFlow) */
+// «Текущий заказ»: правки идут в ту же папку ревизиями, новый номер — только для нового заказа
+let currentOrder = null; // { kpNum }
+
+// Ревизия: сколько файлов КП уже лежит в папке заказа + 1
+async function nextRevision(kpNum){
+  if(window.kamenAPI && window.kamenAPI.nextKpRevision){
+    try{
+      const n = await window.kamenAPI.nextKpRevision({ folder: kpFolder || '', subFolder: orderSubFolder(kpNum) });
+      if(n > 0) return n;
+    }catch(e){ /* вернём 1 */ }
+  }
+  return 1;
+}
+
+// Цель сохранения: текущий заказ (та же папка, ревизия) либо новый номер
+async function kpTarget(){
+  if(currentOrder && currentOrder.kpNum){
+    return { kpNum: currentOrder.kpNum, revision: await nextRevision(currentOrder.kpNum) };
+  }
+  return { kpNum: await nextKpNumber(), revision: 1 };
+}
+
+function updateCurrentOrderReadout(){
+  const text = (currentOrder && currentOrder.kpNum)
+    ? 'Текущий КП: №' + currentOrder.kpNum + (projectName ? ' · ' + projectName : '') + ' — правки пойдут в ту же папку'
+    : 'Новый заказ (номер будет выдан при сохранении)';
+  const a = document.getElementById('currentOrderReadout');
+  if(a) a.textContent = text;
+  const b = document.getElementById('ordersCurrentReadout');
+  if(b) b.textContent = (currentOrder && currentOrder.kpNum) ? ('Текущий КП: №' + currentOrder.kpNum) : '— ещё не сохранён';
+}
+
+// Мягкая проверка перед КП: не даём молча сохранить пустой документ
+function confirmKpReady(){
+  updateTotalsNow(); // актуальные итоги перед построением КП
+  const hasItems = items.some(function(it){ return (parseFloat(it.length) || 0) > 0 && (parseFloat(it.width) || 0) > 0; });
+  if(!hasItems){
+    window.alert('В смете нет ни одной позиции с размерами. Заполните длину и ширину.');
+    return false;
+  }
+  if(!customerName.trim()){
+    return window.confirm('Не заполнено поле «Заказчик» — в КП не будет имени клиента.\n\nПродолжить сохранение?');
+  }
+  return true;
+}
+
+// «Сохранить заказ» = КП в PDF + данные заказа в ту же папку
+// kpFlowInFlight — защита от двойного клика: повторное сохранение не выдаёт второй номер КП
+let kpFlowInFlight = false;
+async function saveKpPdfFlow(){
+  if(kpFlowInFlight) return;
+  if(!confirmKpReady()) return;
+  kpFlowInFlight = true;
+  try{
+    const logoData = await flattenLogoData(await getLogoData());
+    const templateHtml = await getTemplateHtml();
+    const t = await kpTarget();
+    await saveKpFile('pdf', logoData, templateHtml, t, { open: !!openAfterSave });
+  } finally {
+    kpFlowInFlight = false;
+  }
+}
+
+// Пакетный экспорт: PDF + Word в одну папку с одним номером/ревизией
+async function exportKpBundleFlow(){
+  if(kpFlowInFlight) return;
+  kpFlowInFlight = true;
+  try{
+  const logoData = await flattenLogoData(await getLogoData());
+  const templateHtml = await getTemplateHtml();
+  const target = await kpTarget();
+
+  const pdfSaved = await saveKpFile('pdf', logoData, templateHtml, target, {
+    open: false,
+    skipOrderSave: true
+  });
+  const docSaved = await saveKpFile('doc', logoData, templateHtml, target, {
+    open: false,
+    skipOrderSave: true
+  });
+
+  const orderPath = await saveOrderFile(target.kpNum, true);
+
+  if (pdfSaved || docSaved) {
+    if (openAfterSave && window.kamenAPI && window.kamenAPI.openFolder) {
+      try {
+        const preferred = pdfSaved || docSaved;
+        if (preferred) window.kamenAPI.openFolder(preferred);
+      } catch (e) { /* не критично */ }
+    }
+    window.alert(
+      'Готово!\n\n' +
+      'PDF: ' + (pdfSaved || '—') + '\n' +
+      'Word: ' + (docSaved || '—') + '\n' +
+      (orderPath ? 'Данные заказа: ' + orderPath : '')
+    );
+  } else {
+    window.alert('Экспорт КП отменён.');
+  }
+  } finally {
+    kpFlowInFlight = false;
+  }
+}
+function kpSafeName(s){
+  return String(s || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// Телефон для имени папки — только цифры, без кода страны: "+7 (925) 506-2078" -> "9255062078"
+function kpShortPhone(s){
+  let d = String(s || '').replace(/\D/g, '');
+  if(d.length >= 11 && (d.charAt(0) === '7' || d.charAt(0) === '8')) d = d.slice(1);
+  return d;
+}
+// Папка заказа: №12_телефон_Имя_название проекта_Менеджер (только заполненные части)
+function kpFolderName(kpNum){
+  return ['№' + kpNum, kpShortPhone(customerPhone), kpSafeName(customerName), kpSafeName(projectName), kpSafeName(managerName)]
+    .map(function(x){ return String(x || '').trim(); })
+    .filter(Boolean).join('_');
+}
+// Имя папки фиксируется при первом сохранении заказа: правки телефона/проекта/менеджера
+// не уводят ревизии в новую папку и не плодят дубли «Заказ №N.json»
+function orderSubFolder(kpNum){
+  if(currentOrder && currentOrder.kpNum === kpNum){
+    if(!currentOrder.subFolder) currentOrder.subFolder = kpFolderName(kpNum);
+    return currentOrder.subFolder;
+  }
+  return kpFolderName(kpNum);
+}
+// «Расплющить» логотип на белый фон (Word не умеет прозрачность PNG в HTML-вставке — заливает чёрным)
+function flattenLogoData(logoData){
+  return new Promise((resolve) => {
+    if (!logoData || String(logoData).indexOf('data:image') !== 0) { resolve(logoData); return; }
+    const img = new Image();
+    img.onload = function(){
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0);
+        resolve(c.toDataURL('image/jpeg', 0.95)); // JPEG — без альфа-канала, Word отобразит корректно
+      } catch(e) { resolve(logoData); }
+    };
+    img.onerror = function(){ resolve(logoData); };
+    img.src = logoData;
+  });
+}
+// Word игнорирует width/height и CSS-размеры у картинок с data:URI и всегда
+// показывает их в родном размере (96 dpi: 1 px = 0,75 pt). Поэтому для Word
+// задаём размер физически: вписываем картинку в бокс boxW×boxH px с сохранением
+// пропорций и центрируем на белом холсте РОВНО boxW×boxH px — итог всегда
+// точно 6,0 × 2,6 см (227×98 px = 170,1×73,7 pt при 96 dpi), без искажений.
+function resizeLogoData(logoData, boxW, boxH){
+  return new Promise((resolve) => {
+    if (!logoData || String(logoData).indexOf('data:image') !== 0) { resolve(logoData); return; }
+    const img = new Image();
+    img.onload = function(){
+      try {
+        const scale = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight, 1);
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        if (img.naturalWidth === boxW && img.naturalHeight === boxH) { resolve(logoData); return; }
+        const c = document.createElement('canvas');
+        c.width = boxW; c.height = boxH; // холст ровно 6,0 × 2,6 см
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, boxW, boxH);
+        ctx.drawImage(img, Math.floor((boxW - w) / 2), Math.floor((boxH - h) / 2), w, h);
+        resolve(c.toDataURL('image/jpeg', 0.95));
+      } catch(e) { resolve(logoData); }
+    };
+    img.onerror = function(){ resolve(logoData); };
+    img.src = logoData;
+  });
+}
+async function saveKpFile(format, logoData, templateHtml, target, options = {}){
+  const t = target || { kpNum: await nextKpNumber(), revision: 1 };
+  const kpNum = t.kpNum;
+  const revision = t.revision || 1;
+  const openAfterExport = options.open !== undefined ? options.open : !!openAfterSave;
+  const skipOrderSave = !!options.skipOrderSave;
+  const wordTemplate = format === 'doc' ? await getWordTemplateHtml() : null;
+  const html = format === 'doc'
+    ? await buildWordHtml(kpNum, logoData, wordTemplate)
+    : buildKpHtml(kpNum, logoData, templateHtml);
+  const dateStr = new Date().toLocaleDateString('ru-RU');
+  const baseName = revision > 1
+    ? ('Коммерческое предложение №' + kpNum + ' (рев. ' + revision + ' от ' + dateStr + ')')
+    : ('Коммерческое предложение №' + kpNum + ' от ' + dateStr);
+  const subFolder = orderSubFolder(kpNum);
+  if (window.kamenAPI && window.kamenAPI.saveKp){
+    const saved = await window.kamenAPI.saveKp({
+      html: html,
+      folder: kpFolder || '',
+      subFolder: subFolder,
+      baseName: baseName,
+      format: format,
+      autoSave: format === 'pdf' && !!kpFolder,
+      open: openAfterExport
+    });
+    if (saved){
+      currentOrder = { kpNum: kpNum, subFolder: subFolder };
+      updateCurrentOrderReadout();
+      if (!skipOrderSave) {
+        const orderPath = await saveOrderFile(kpNum, true); // тихо кладём данные заказа рядом с КП
+        window.alert('Сохранено: ' + saved + (orderPath ? '\nДанные заказа: ' + orderPath : ''));
+      }
+      return saved;
+    }
+    return null;
+  } else if (format === 'doc'){
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = baseName + '.doc';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    currentOrder = { kpNum: kpNum, subFolder: subFolder };
+    updateCurrentOrderReadout();
+    return a.download;
+  } else {
+    printIframe(html);
+    currentOrder = { kpNum: kpNum, subFolder: subFolder };
+    updateCurrentOrderReadout();
+    return baseName + '.pdf';
+  }
+}
+document.getElementById('docBtn').addEventListener('click', async () => {
+  if(kpFlowInFlight) return;
+  if(!confirmKpReady()) return;
+  kpFlowInFlight = true;
+  try{
+    const logoData = await flattenLogoData(await getLogoData());
+    const templateHtml = await getTemplateHtml();
+    const t = await kpTarget();
+    await saveKpFile('doc', logoData, templateHtml, t, { open: !!openAfterSave });
+  } finally {
+    kpFlowInFlight = false;
+  }
 });
+
+// Блик при клике на кнопки «Заказчик и сроки» (стиль Liquid Glass)
+(function(){
+  document.querySelectorAll('#customerCard .add-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      b.classList.remove('glint');
+      void b.offsetWidth; // перезапуск анимации
+      b.classList.add('glint');
+    });
+    b.addEventListener('animationend', function(){ b.classList.remove('glint'); });
+  });
+})();
+
+// «Новый заказ»: очистить форму и отвязать текущий номер
+function newOrder(){
+  if(!window.confirm('Начать новый заказ?\n\nФорма будет очищена, но сохранённые файлы и база цен останутся.')) return;
+  backupWorkspaceDraft(); // текущая работа уходит в резервную копию перед очисткой
+  idCounter = 1;
+  items = [blankItem()]; // новый расчёт всегда начинается с «Позиция №1»
+  sinks = [];
+  sinkIdCounter = 1;
+  extras = defaultExtras();
+  extraIdCounter = 2;
+  customerName = '';
+  customerPhone = '';
+  projectName = '';
+  productionTime = '7 - 10 рабочих дней';
+  materialQty = '';
+  materialName = DEFAULT_MATERIAL_NAME;
+  materialExtraCost = '';
+  measureEnabled = true; measureQty = '1';
+  deliveryEnabled = true; deliveryQty = '1';
+  installEnabled = true;
+  currentOrder = null;
+  syncOrderInputs();
+  render();
+  updateTotals();
+  save();
+  updateCurrentOrderReadout();
+  restoreTypingFocus(); // иначе после confirm поля не принимают ввод до сворачивания окна
+}
+document.getElementById('newOrderBtn').addEventListener('click', newOrder);
+const _newOrderBtnOrders = document.getElementById('newOrderBtnOrders');
+if(_newOrderBtnOrders) _newOrderBtnOrders.addEventListener('click', newOrder);
+
+/* ---------- Заказы: архив JSON (сохранить / открыть / список) ---------- */
+const ORDER_FILE_APP = 'kamen-calc';
+const ORDER_FILE_VERSION = 1;
+
+// Снимок состояния для файла заказа (без PIN, папки КП и служебных настроек)
+function orderStateSnapshot(kpNum, totalSum){
+  const order = { items, idCounter, extras, extraIdCounter, materialQty, materialName, customerName, customerPhone, projectName, managerName, productionTime, materialExtraCost, sinks, sinkIdCounter, measureEnabled, measureQty, deliveryEnabled, deliveryQty, installEnabled };
+  const prices = { usdRate, materialPriceUsd, laborCost, installCost, coefficient, sheet, kerf, glueRatio, gluePriceUsd, extraMaterialCost, extraMaterialPercent, measureRate, deliveryRate, sinkPrices, sinkPropil, sinkVkleika, payIpPercent, payOooPercent };
+  return {
+    app: ORDER_FILE_APP,
+    version: ORDER_FILE_VERSION,
+    savedAt: new Date().toISOString(),
+    kpNum: kpNum || 0,
+    customer: customerName || '',
+    phone: customerPhone || '',
+    project: projectName || '',
+    manager: managerName || '',
+    subFolder: orderSubFolder(kpNum || 0),
+    total: Math.round(totalSum || 0),
+    order: order,
+    prices: prices
+  };
+}
+
+// Устранение дублей id (после импорта/загрузки заказа правки могли уходить в чужую карточку)
+function normalizeIds(){
+  function fixList(arr){
+    if(!Array.isArray(arr)) return 1;
+    const used = new Set();
+    let max = 0;
+    arr.forEach(o => {
+      const id = parseInt(o && o.id) || 0;
+      if(id > 0 && !used.has(id)){ used.add(id); if(id > max) max = id; }
+      else if(o){ o.id = 0; } // дубликат/битый id — выдаст новый ниже
+    });
+    arr.forEach(o => {
+      const id = parseInt(o && o.id) || 0;
+      if(o && (!id || !used.has(id))){ max += 1; o.id = max; used.add(max); }
+    });
+    return max + 1;
+  }
+  idCounter = fixList(items);
+  extraIdCounter = fixList(extras);
+  sinkIdCounter = fixList(sinks);
+}
+
+// Применить данные заказа к текущему состоянию (withPrices — брать цены из файла)
+function orderStateApply(payload, withPrices){
+  const d = payload && payload.order;
+  if(!d) return false;
+  const take = function(v, fallback){ return (v === undefined || v === null) ? fallback : v; };
+  if(Array.isArray(d.items)) items = d.items;
+  idCounter = d.idCounter || (items.length ? Math.max.apply(null, items.map(function(i){ return i.id || 0; })) + 1 : 1);
+  if(Array.isArray(d.extras)) extras = d.extras;
+  extraIdCounter = d.extraIdCounter || (extras.length ? Math.max.apply(null, extras.map(function(x){ return x.id || 0; })) + 1 : 1);
+  if(Array.isArray(d.sinks)) sinks = d.sinks;
+  sinkIdCounter = d.sinkIdCounter || (sinks.length ? Math.max.apply(null, sinks.map(function(s){ return s.id || 0; })) + 1 : 1);
+  materialQty = take(d.materialQty, materialQty);
+  materialName = take(d.materialName, materialName);
+  customerName = take(d.customerName, '');
+  customerPhone = take(d.customerPhone, '');
+  projectName = take(d.projectName, '');
+  managerName = take(d.managerName, take(payload.manager, ''));
+  productionTime = take(d.productionTime, productionTime);
+  materialExtraCost = take(d.materialExtraCost, '');
+  measureEnabled = typeof d.measureEnabled === 'boolean' ? d.measureEnabled : measureEnabled;
+  measureQty = take(d.measureQty, measureQty);
+  deliveryEnabled = typeof d.deliveryEnabled === 'boolean' ? d.deliveryEnabled : deliveryEnabled;
+  deliveryQty = take(d.deliveryQty, deliveryQty);
+  installEnabled = typeof d.installEnabled === 'boolean' ? d.installEnabled : installEnabled;
+  if(withPrices && payload.prices){
+    const p = payload.prices;
+    usdRate = take(p.usdRate, usdRate);
+    materialPriceUsd = take(p.materialPriceUsd, materialPriceUsd);
+    laborCost = take(p.laborCost, laborCost);
+    installCost = take(p.installCost, installCost);
+    coefficient = take(p.coefficient, coefficient);
+    if(p.sheet && typeof p.sheet === 'object'){
+      sheet = {
+        length: take(p.sheet.length, sheet.length),
+        width: take(p.sheet.width, sheet.width),
+        thickness: take(p.sheet.thickness, sheet.thickness)
+      };
+    }
+    kerf = take(p.kerf, kerf);
+    glueRatio = take(p.glueRatio, glueRatio);
+    gluePriceUsd = take(p.gluePriceUsd, gluePriceUsd);
+    extraMaterialCost = take(p.extraMaterialCost, extraMaterialCost);
+    extraMaterialPercent = take(p.extraMaterialPercent, extraMaterialPercent);
+    measureRate = take(p.measureRate, measureRate);
+    deliveryRate = take(p.deliveryRate, deliveryRate);
+    sinkPrices = Object.assign({ zakaz:'', press:'', lamiel:'', podkleika:'', shrp:'', nerzh:'', nast:'', form:'' }, p.sinkPrices || {});
+    sinkPropil = take(p.sinkPropil, sinkPropil);
+    sinkVkleika = take(p.sinkVkleika, sinkVkleika);
+    payIpPercent = take(p.payIpPercent, payIpPercent);
+    payOooPercent = take(p.payOooPercent, payOooPercent);
+  }
+  normalizeIds();
+  return true;
+}
+
+// Перерисовать поля интерфейса по текущему состоянию (после загрузки заказа)
+function syncOrderInputs(){
+  document.getElementById('materialQtyInput').value = materialQty;
+  syncMaterialQtyWarn();
+  document.getElementById('materialNameInput').value = materialName;
+  document.getElementById('customerNameInput').value = customerName;
+  document.getElementById('customerPhoneInput').value = customerPhone;
+  document.getElementById('projectNameInput').value = projectName;
+  document.getElementById('managerNameInput').value = managerName;
+  document.getElementById('productionTimeInput').value = productionTime;
+  document.getElementById('materialExtraCostInput').value = materialExtraCost;
+  document.getElementById('usdRateInput').value = usdRate;
+  document.getElementById('materialPriceUsdInput').value = materialPriceUsd;
+  document.getElementById('laborCostInput').value = laborCost;
+  document.getElementById('installCostInput').value = installCost;
+  document.getElementById('coefficientInput').value = coefficient;
+  document.getElementById('payIpPercentInput').value = payIpPercent;
+  document.getElementById('payOooPercentInput').value = payOooPercent;
+  document.getElementById('sheetLength').value = sheet.length;
+  document.getElementById('sheetWidth').value = sheet.width;
+  document.getElementById('sheetThickness').value = sheet.thickness;
+  document.getElementById('kerfInput').value = kerf;
+  document.getElementById('glueRatioInput').value = glueRatio;
+  document.getElementById('gluePriceUsdInput').value = gluePriceUsd;
+  document.getElementById('extraMaterialCostInput').value = extraMaterialCost;
+  document.getElementById('extraMaterialPercentInput').value = extraMaterialPercent;
+  document.getElementById('measureRateInput').value = measureRate;
+  document.getElementById('deliveryRateInput').value = deliveryRate;
+  document.getElementById('sinkPropilInput').value = sinkPropil;
+  document.getElementById('sinkVkleikaInput').value = sinkVkleika;
+  Object.keys(sinkPrices).forEach(function(k){
+    const el = document.querySelector('#sinkPricesCard input[data-sprice="' + k + '"]');
+    if(el) el.value = sinkPrices[k];
+  });
+  document.getElementById('measureEnabled').checked = measureEnabled;
+  document.getElementById('measureQty').value = measureQty;
+  document.getElementById('deliveryEnabled').checked = deliveryEnabled;
+  document.getElementById('deliveryQty').value = deliveryQty;
+  document.getElementById('installEnabled').checked = installEnabled;
+  syncToggleCard('measureCard', measureEnabled);
+  syncToggleCard('deliveryCard', deliveryEnabled);
+  syncToggleCard('installCard', installEnabled);
+}
+
+/* ---------- Файлы заказов: сохранить / открыть ---------- */
+let lastSavedOrderPath = '';
+
+function currentKpNumberPreview(){
+  try{ return (parseInt(localStorage.getItem('stone_kp_counter'), 10) || 0) + 1; }catch(e){ return 1; }
+}
+// Предпросмотр номера КП с учётом общей папки (для ручного сохранения заказа)
+async function currentKpNumberPreviewShared(){
+  let local = 0;
+  try{ local = (parseInt(localStorage.getItem('stone_kp_counter'), 10) || 0) + 1; }catch(e){ local = 1; }
+  let folderMax = 0;
+  if(window.kamenAPI && window.kamenAPI.maxKpNumber){
+    try{ folderMax = (parseInt(await window.kamenAPI.maxKpNumber({ folder: kpFolder || '' }), 10) || 0) + 1; }catch(e){ folderMax = 1; }
+  }
+  return Math.max(local, folderMax);
+}
+
+// Сохранить данные текущего заказа в папку заказов (рядом с КП)
+async function saveOrderFile(kpNum, quiet){
+  if(!(window.kamenAPI && window.kamenAPI.saveOrder)){
+    if(!quiet) window.alert('Сохранение заказов доступно в exe-версии программы.');
+    return null;
+  }
+  if(kpNum === undefined || kpNum === null) kpNum = await currentKpNumberPreviewShared();
+  const calcT = window.__calcTotals || {};
+  const total = isFinite(calcT.displayTotal) ? calcT.displayTotal : (calcT.totalCost || 0);
+  const json = JSON.stringify(orderStateSnapshot(kpNum, total), null, 2);
+  const res = await window.kamenAPI.saveOrder({
+    folder: kpFolder || '',
+    subFolder: orderSubFolder(kpNum),
+    fileName: 'Заказ №' + kpNum,
+    json: json
+  });
+  const ro = document.getElementById('ordersCurrentReadout');
+  if(res){
+    lastSavedOrderPath = res;
+    if(ro) ro.textContent = 'Сохранён: ' + res;
+    if(!quiet){
+      window.alert('Данные заказа сохранены:\n' + res);
+      refreshOrdersList();
+    }
+  } else if(!quiet){
+    window.alert('Не удалось сохранить заказ (нет доступа к папке).');
+  }
+  return res;
+}
+
+// Применить загруженный заказ (withPrices не задан — спросим у пользователя)
+async function applyOrderPayload(payload, withPrices){
+  if(!payload || payload.app !== ORDER_FILE_APP){
+    window.alert('Это не файл заказа программы «Камень — Калькулятор».');
+    return false;
+  }
+  let usePrices = withPrices;
+  if(usePrices === undefined){
+    usePrices = window.confirm(
+      'Взять цены из заказа?\n\n' +
+      'ОК — цены из файла: курс, цена листа, коэффициент, цены моек, %-ы оплаты.\n' +
+      'Отмена — оставить текущие цены из «Базы цен», взять только состав заказа.'
+    );
+  }
+  await writeSave(); // немедленно сохраняем текущий заказ, чтобы ничего не потерять
+  await backupWorkspaceDraft(); // и резервную копию: открытие чужого заказа не должно затирать черновик
+  if(!orderStateApply(payload, usePrices)){
+    window.alert('В файле нет данных заказа.');
+    return false;
+  }
+  syncOrderInputs();
+  render();
+  if(payload.kpNum) currentOrder = { kpNum: payload.kpNum, subFolder: payload.subFolder || kpFolderName(payload.kpNum) };
+  updateCurrentOrderReadout();
+  const ro = document.getElementById('ordersCurrentReadout');
+  if(ro) ro.textContent = 'Открыт заказ №' + (payload.kpNum || '—') + (usePrices ? ' (с ценами из файла)' : ' (текущие цены)');
+  window.alert('Заказ загружен: №' + (payload.kpNum || '—') + (payload.customer ? ', ' + payload.customer : '') +
+    (payload.project ? ', ' + payload.project : '') +
+    (usePrices ? '\nЦены взяты из файла заказа.' : '\nЦены оставлены текущие (из «Базы цен»).'));
+  restoreTypingFocus();
+  return true;
+}
+
+// Открыть папку заказа (или папку КП) в проводнике
+function openOrderFolder(){
+  if(!(window.kamenAPI && window.kamenAPI.openFolder)){
+    window.alert('Открытие папки доступно в exe-версии программы.');
+    return;
+  }
+  let target = String(kpFolder || '').trim().replace(/[\\/]+$/,'');
+  if(target && currentOrder && currentOrder.kpNum){
+    target = target + '\\' + orderSubFolder(currentOrder.kpNum);
+  }
+  window.kamenAPI.openFolder(target);
+}
+
+// Открыть заказ через диалог выбора файла
+async function openOrderFromFileDialog(){
+  if(!(window.kamenAPI && window.kamenAPI.pickOrder)){
+    window.alert('Открытие заказов доступно в exe-версии программы.');
+    return;
+  }
+  const txt = await window.kamenAPI.pickOrder();
+  if(!txt) return;
+  let payload = null;
+  try{ payload = JSON.parse(txt); }catch(e){ window.alert('Файл повреждён или это не JSON.'); return; }
+  applyOrderPayload(payload);
+}
+
+async function openOrderByPath(p){
+  try{
+    const txt = await window.kamenAPI.readOrder(p);
+    if(!txt){ window.alert('Не удалось прочитать файл заказа'); return; }
+    await applyOrderPayload(JSON.parse(txt));
+  }catch(e){ window.alert('Ошибка открытия: ' + (e && e.message)); }
+}
+
+async function deleteOrderByPath(p){
+  if(!window.confirm('Удалить файл заказа?\n' + p)) return;
+  const ok = await window.kamenAPI.deleteOrder(p);
+  if(ok){ refreshOrdersList(); } else { window.alert('Не удалось удалить файл'); }
+}
+
+/* ---------- Список заказов ---------- */
+let ordersCache = [];
+
+function orderRowHtml(o, i){
+  const dt = o.savedAt ? new Date(o.savedAt).toLocaleDateString('ru-RU') : '';
+  const title = ['№' + (o.kpNum || '—'), dt, o.customer, o.project].filter(Boolean).join(' · ');
+  const sub = [o.file, o.phone, (o.manager ? 'менеджер: ' + o.manager : '')].filter(Boolean).join(' · ');
+  return '<div class="order-row">' +
+      '<div class="o-main"><div class="o-title">' + escapeHtml(title) + '</div>' +
+      '<div class="o-sub">' + escapeHtml(sub) + '</div></div>' +
+      '<div class="o-sum">' + formatMoney(o.total || 0) + ' ₽</div>' +
+      '<button class="o-open" data-o-open="' + i + '">Открыть</button>' +
+      '<button data-o-folder="' + i + '">В папке</button>' +
+      '<button data-o-del="' + i + '">×</button>' +
+    '</div>';
+}
+
+async function refreshOrdersList(){
+  const box = document.getElementById('ordersList');
+  if(!box) return;
+  if(!(window.kamenAPI && window.kamenAPI.listOrders)){
+    box.innerHTML = '<div class="orders-empty">Список заказов доступен в exe-версии программы (сохранение и открытие через файл).</div>';
+    return;
+  }
+  box.innerHTML = '<div class="orders-empty">Ищу заказы…</div>';
+  let list = [];
+  try{ list = await window.kamenAPI.listOrders({ folder: kpFolder || '' }); }catch(e){ list = []; }
+  const qEl = document.getElementById('ordersSearchInput');
+  const q = qEl ? qEl.value.trim().toLowerCase() : '';
+  const mEl = document.getElementById('ordersManagerFilter');
+  const current = mEl ? mEl.value : '';
+  // обновляем список менеджеров в фильтре, сохраняя выбор
+  if(mEl){
+    const mans = [];
+    (list || []).forEach(function(o){ const m = o.manager || ''; if(m && mans.indexOf(m) === -1) mans.push(m); });
+    mans.sort(function(a, b){ return a.localeCompare(b, 'ru'); });
+    mEl.innerHTML = '<option value="">Все менеджеры</option>' +
+      mans.map(function(m){ return '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>'; }).join('') +
+      (mans.length ? '' : '');
+    if(current && mans.indexOf(current) !== -1) mEl.value = current; else mEl.value = '';
+  }
+  const managerSel = mEl ? mEl.value : '';
+  const shown = (list || []).filter(function(o){
+    if(managerSel && (o.manager || '') !== managerSel) return false;
+    if(!q) return true;
+    const hay = [(o.customer || ''), (o.project || ''), (o.phone || ''), (o.manager || ''), (o.file || ''), '№' + (o.kpNum || '')].join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+  ordersCache = shown;
+  const cnt = document.getElementById('ordersCountReadout');
+  if(cnt) cnt.textContent = String(shown.length);
+  if(!shown.length){
+    box.innerHTML = '<div class="orders-empty">' + (list && list.length ? 'Ничего не найдено по запросу.' : 'Сохранённых заказов нет. Сформируй КП — файл заказа создастся автоматически.') + '</div>';
+    return;
+  }
+  box.innerHTML = shown.map(orderRowHtml).join('');
+  box.querySelectorAll('[data-o-open]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const o = ordersCache[parseInt(b.getAttribute('data-o-open'), 10)];
+      if(o) openOrderByPath(o.path);
+    });
+  });
+  box.querySelectorAll('[data-o-folder]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const o = ordersCache[parseInt(b.getAttribute('data-o-folder'), 10)];
+      if(o && window.kamenAPI && window.kamenAPI.openFolder) window.kamenAPI.openFolder(o.path);
+    });
+  });
+  box.querySelectorAll('[data-o-del]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const o = ordersCache[parseInt(b.getAttribute('data-o-del'), 10)];
+      if(o) deleteOrderByPath(o.path);
+    });
+  });
+}
+
+/* ---------- Кнопки вкладки «Заказы» и быстрые кнопки в заказе ---------- */
+['orderQuickSaveBtn', 'ordersSaveBtnInTab'].forEach(function(id){
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('click', function(){ saveKpPdfFlow(); });
+});
+(function(){
+  const qo = document.getElementById('orderQuickOpenBtn');
+  if(qo) qo.addEventListener('click', function(){ openOrderFolder(); });
+  const of = document.getElementById('ordersOpenFileBtn');
+  if(of) of.addEventListener('click', function(){ openOrderFromFileDialog(); });
+})();
+(function(){
+  const r = document.getElementById('ordersRefreshBtn');
+  if(r) r.addEventListener('click', function(){ refreshOrdersList(); });
+  const f = document.getElementById('ordersFolderBtn');
+  if(f) f.addEventListener('click', function(){
+    if(window.kamenAPI && window.kamenAPI.openFolder) window.kamenAPI.openFolder(kpFolder || '');
+    else window.alert('Доступно в exe-версии программы.');
+  });
+  const s = document.getElementById('ordersSearchInput');
+  if(s) s.addEventListener('input', function(){ refreshOrdersList(); });
+  const m = document.getElementById('ordersManagerFilter');
+  if(m) m.addEventListener('change', function(){ refreshOrdersList(); });
+})();
+
+/* ---------- Общая база цен (обмен между менеджерами) ---------- */
+let pricesSavedAt = '';
+
+function pricesSnapshotObject(){
+  return { usdRate, materialPriceUsd, laborCost, installCost, coefficient, sheet, kerf, glueRatio, gluePriceUsd, extraMaterialCost, extraMaterialPercent, measureRate, deliveryRate, sinkPrices, sinkPropil, sinkVkleika, payIpPercent, payOooPercent };
+}
+
+function pricesPayload(){
+  return {
+    app: ORDER_FILE_APP,
+    kind: 'prices',
+    version: ORDER_FILE_VERSION,
+    savedAt: new Date().toISOString(),
+    manager: managerName || '',
+    prices: pricesSnapshotObject()
+  };
+}
+
+// применить цены (без диалогов — их показывает вызывающий код)
+function applyPricesObject(p){
+  if(!p) return false;
+  const take = function(v, f){ return (v === undefined || v === null) ? f : v; };
+  usdRate = take(p.usdRate, usdRate);
+  materialPriceUsd = take(p.materialPriceUsd, materialPriceUsd);
+  laborCost = take(p.laborCost, laborCost);
+  installCost = take(p.installCost, installCost);
+  coefficient = take(p.coefficient, coefficient);
+  if(p.sheet && typeof p.sheet === 'object'){
+    sheet = {
+      length: take(p.sheet.length, sheet.length),
+      width: take(p.sheet.width, sheet.width),
+      thickness: take(p.sheet.thickness, sheet.thickness)
+    };
+  }
+  kerf = take(p.kerf, kerf);
+  glueRatio = take(p.glueRatio, glueRatio);
+  gluePriceUsd = take(p.gluePriceUsd, gluePriceUsd);
+  extraMaterialCost = take(p.extraMaterialCost, extraMaterialCost);
+  extraMaterialPercent = take(p.extraMaterialPercent, extraMaterialPercent);
+  measureRate = take(p.measureRate, measureRate);
+  deliveryRate = take(p.deliveryRate, deliveryRate);
+  sinkPrices = Object.assign({ zakaz:'', press:'', lamiel:'', podkleika:'', shrp:'', nerzh:'', nast:'', form:'' }, p.sinkPrices || {});
+  sinkPropil = take(p.sinkPropil, sinkPropil);
+  sinkVkleika = take(p.sinkVkleika, sinkVkleika);
+  payIpPercent = take(p.payIpPercent, payIpPercent);
+  payOooPercent = take(p.payOooPercent, payOooPercent);
+  return true;
+}
+
+function applyPricesPayload(payload, stamp){
+  if(!payload || payload.app !== ORDER_FILE_APP || !payload.prices) return false;
+  if(!applyPricesObject(payload.prices)) return false;
+  pricesSavedAt = stamp || payload.savedAt || '';
+  syncOrderInputs();
+  updateTotals();
+  save();
+  return true;
+}
+
+async function exportPricesToShared(){
+  if(!(window.kamenAPI && window.kamenAPI.savePrices)){ window.alert('Доступно в exe-версии программы.'); return; }
+  const payload = pricesPayload();
+  const res = await window.kamenAPI.savePrices({ folder: kpFolder || '', json: JSON.stringify(payload, null, 2) });
+  if(res){
+    pricesSavedAt = payload.savedAt;
+    save();
+    window.alert('База цен выгружена:\n' + res + '\n\nДругие менеджеры загрузят её в «Базе цен» кнопкой «📥 Загрузить базу цен из файла».');
+  } else {
+    window.alert('Не удалось выгрузить базу цен (нет доступа к папке).');
+  }
+}
+
+async function importPricesFromDialog(){
+  if(!(window.kamenAPI && window.kamenAPI.pickPrices)){ window.alert('Доступно в exe-версии программы.'); return; }
+  const txt = await window.kamenAPI.pickPrices();
+  if(!txt) return;
+  let payload = null;
+  try{ payload = JSON.parse(txt); }catch(e){ window.alert('Файл базы цен повреждён.'); return; }
+  if(!payload || !payload.prices){ window.alert('В файле нет базы цен.'); return; }
+  if(!window.confirm('Применить цены из файла?\n\nТекущие значения в «Базе цен» будут заменены.')) return;
+  if(applyPricesPayload(payload)) window.alert('База цен загружена' + (payload.manager ? ' (от ' + payload.manager + ')' : '') + '.');
+}
+
+// при запуске: если в общей папке лежит более свежая база цен — предложить применить
+async function checkSharedPrices(){
+  if(!(window.kamenAPI && window.kamenAPI.readPrices)) return;
+  let txt = null;
+  try{ txt = await window.kamenAPI.readPrices({ folder: kpFolder || '' }); }catch(e){ return; }
+  if(!txt) return;
+  let payload = null;
+  try{ payload = JSON.parse(txt); }catch(e){ return; }
+  if(!payload || !payload.prices) return;
+  if(pricesSavedAt && payload.savedAt && payload.savedAt <= pricesSavedAt) return;
+  const dt = payload.savedAt ? new Date(payload.savedAt).toLocaleString('ru-RU') : '';
+  const ok = window.confirm(
+    'В общей папке есть база цен' + (payload.manager ? ' от ' + payload.manager : '') + (dt ? ' (' + dt + ')' : '') + '.\n\n' +
+    'Применить её на этом компьютере?\nОК — загрузить, Отмена — оставить текущие цены.'
+  );
+  if(ok){
+    applyPricesPayload(payload);
+    window.alert('База цен обновлена из общей папки.');
+  } else {
+    // запоминаем, что эту версию базы отклонили — больше не спрашиваем до её обновления
+    pricesSavedAt = payload.savedAt || '';
+    save();
+  }
+}
+
+// кнопки обмена базой цен
+(function(){
+  const e = document.getElementById('pricesExportBtn');
+  if(e) e.addEventListener('click', function(){ exportPricesToShared(); });
+  const i = document.getElementById('pricesImportBtn');
+  if(i) i.addEventListener('click', function(){ importPricesFromDialog(); });
+})();
 
 function render(){
   const list = document.getElementById('itemsList');
   list.innerHTML = '';
   items.forEach((it, idx) => {
+    // Авто-имя «Позиция №N» держим в соответствии с номером позиции:
+    // после удаления нумерация идёт подряд, без пропусков.
+    if(typeof it.name === 'string' && /^Позиция №\d+$/.test(it.name)) it.name = 'Позиция №' + (idx + 1);
     const area = calcItemArea(it);
-    const areaKerf = calcItemAreaKerf(it);
 
     const el = document.createElement('div');
     el.className = 'item';
@@ -979,7 +2951,7 @@ function render(){
         <input class="item-name" value="${escapeHtml(it.name)}" data-id="${it.id}" data-field="name" />
         <button class="remove-btn" data-id="${it.id}">убрать</button>
       </div>
-      <div class="field-row-3">
+      <div class="field-row-4">
         <div class="field">
           <label>Длина, мм</label>
           <input type="number" inputmode="decimal" placeholder="0" value="${it.length}" data-id="${it.id}" data-field="length" />
@@ -989,23 +2961,13 @@ function render(){
           <input type="number" inputmode="decimal" placeholder="0" value="${it.width}" data-id="${it.id}" data-field="width" />
         </div>
         <div class="field">
-          <label>Капинос, мм</label>
+          <label>Толщина, мм</label>
           <input type="number" inputmode="decimal" placeholder="0" value="${it.thickness}" data-id="${it.id}" data-field="thickness" />
         </div>
-      </div>
-      <div class="field-row">
         <div class="field">
           <label>Кол-во, шт</label>
           <input type="number" inputmode="decimal" placeholder="1" value="${it.qty}" data-id="${it.id}" data-field="qty" />
         </div>
-        <div class="field">
-          <label>Площадь позиции</label>
-          <div class="readout">${formatArea(area)} м²</div>
-        </div>
-      </div>
-      <div class="item-sub">
-        <span class="lbl">На лист (с капиносом и резом)</span>
-        <span class="val">${formatArea(areaKerf)} м²</span>
       </div>
     `;
     list.appendChild(el);
@@ -1014,10 +2976,11 @@ function render(){
   document.querySelectorAll('#itemsList input[data-field]').forEach(inp => {
     inp.addEventListener('input', onFieldChange);
   });
-  document.querySelectorAll('.remove-btn').forEach(btn => {
+  document.querySelectorAll('#itemsList .remove-btn').forEach(btn => {
     btn.addEventListener('click', onRemove);
   });
 
+  renderSinks();
   renderExtras();
   updateTotals();
   save();
@@ -1029,21 +2992,130 @@ function renderExtras(){
   extras.forEach(ex => {
     const row = document.createElement('div');
     row.className = 'extra-row';
+    const svc = EXTRA_SERVICES.find(function(s){ return s[0] === ex.name; });
     row.innerHTML = `
-      <input type="text" value="${escapeHtml(ex.name)}" data-extra-id="${ex.id}" data-extra-field="name" placeholder="Название услуги" />
+      <div class="extra-name-wrap">
+        <input type="text" class="extra-name" list="extraServicesList" autocomplete="off" value="${escapeHtml(ex.name || '')}" data-extra-id="${ex.id}" data-extra-field="name" placeholder="Поиск: название услуги" />
+        <span class="extra-unit">${svc ? escapeHtml(svc[1]) : ''}</span>
+      </div>
       <input type="number" inputmode="decimal" placeholder="0" value="${ex.price}" data-extra-id="${ex.id}" data-extra-field="price" />
+      <input type="number" inputmode="decimal" placeholder="1" value="${ex.qty || 1}" data-extra-id="${ex.id}" data-extra-field="qty" />
       <button class="extra-remove" data-extra-id="${ex.id}">×</button>
     `;
     list.appendChild(row);
   });
 
-  document.querySelectorAll('#extrasList input[data-extra-field]').forEach(inp => {
+  document.querySelectorAll('#extrasList input[data-extra-field="name"]').forEach(function(inp){
+    inp.addEventListener('input', onExtraNameInput);
+    inp.addEventListener('change', onExtraNameChange);
+  });
+  document.querySelectorAll('#extrasList input[data-extra-field="price"], #extrasList input[data-extra-field="qty"]').forEach(function(inp){
     inp.addEventListener('input', onExtraChange);
   });
-  document.querySelectorAll('.extra-remove').forEach(btn => {
-    btn.addEventListener('click', onExtraRemove);
-  });
+  document.querySelectorAll('#extrasList .extra-remove').forEach(function(btn){ btn.addEventListener('click', onExtraRemove); });
 }
+
+// Название услуги вводится с поиском по буквам (datalist #extraServicesList).
+// При вводе обновляем единицу измерения; при подтверждении (выбор из списка
+// или уход из поля) — подставляем цену по умолчанию из справочника.
+function onExtraNameInput(e){
+  const id = parseInt(e.target.dataset.extraId);
+  const ex = extras.find(x => x.id === id);
+  if(!ex) return;
+  ex.name = e.target.value;
+  const svc = EXTRA_SERVICES.find(function(s){ return s[0] === ex.name.trim(); });
+  const wrap = e.target.closest('.extra-name-wrap');
+  const unitEl = wrap ? wrap.querySelector('.extra-unit') : null;
+  if(unitEl) unitEl.textContent = svc ? svc[1] : '';
+  updateTotals();
+  save();
+}
+function onExtraNameChange(e){
+  const id = parseInt(e.target.dataset.extraId);
+  const ex = extras.find(x => x.id === id);
+  if(!ex) return;
+  ex.name = e.target.value;
+  const svc = EXTRA_SERVICES.find(function(s){ return s[0] === ex.name.trim(); });
+  const row = e.target.closest('.extra-row');
+  const unitEl = row ? row.querySelector('.extra-unit') : null;
+  const priceEl = row ? row.querySelector('input[data-extra-field="price"]') : null;
+  if(unitEl) unitEl.textContent = svc ? svc[1] : '';
+  if(svc && priceEl){ ex.price = String(svc[2]); priceEl.value = String(svc[2]); }
+  updateTotals();
+  save();
+}
+
+function onSinkChange(e){
+  const id = parseInt(e.target.dataset.sinkId);
+  const field = e.target.dataset.sinkField;
+  const s = sinks.find(x => x.id === id);
+  if(!s) return;
+  s[field] = e.target.value;
+  updateTotals();
+  save();
+  const card = e.target.closest('.sink-item');
+  if(card){
+    const c = sinkCostVal(s);
+    const bs = card.querySelectorAll('.sink-cost b');
+    if(bs.length >= 2){
+      bs[0].textContent = formatMoney(c.total) + ' ₽';
+      bs[1].textContent = formatArea(c.L) + ' л. · ' + formatMoney(c.mat) + ' ₽';
+    } else if(bs.length === 1){
+      bs[0].textContent = formatMoney(c.total) + ' ₽';
+    }
+  }
+}
+function onSinkRemove(e){
+  const id = parseInt(e.target.dataset.sinkId);
+  sinks = sinks.filter(x => x.id !== id);
+  renderSinks();
+  updateTotals();
+  save();
+}
+function renderSinks(){
+  const list = document.getElementById('sinksList');
+  list.innerHTML = '';
+  sinks.forEach((s, idx) => {
+    const c = sinkCostVal(s);
+    const el = document.createElement('div');
+    el.className = 'sink-item';
+    el.innerHTML = `
+      <div class="sink-head">
+        <span class="item-num">${idx + 1}</span>
+        <input class="item-name" value="${escapeHtml(s.name || '')}" placeholder="Мойка / раковина" data-sink-id="${s.id}" data-sink-field="name" />
+        <button class="remove-btn" data-sink-id="${s.id}">убрать</button>
+      </div>
+      <div class="sink-row">
+        <div class="field"><label>Длина, мм</label><input type="number" inputmode="decimal" placeholder="0" value="${s.len}" data-sink-id="${s.id}" data-sink-field="len" /></div>
+        <div class="field"><label>Ширина, мм</label><input type="number" inputmode="decimal" placeholder="0" value="${s.width}" data-sink-id="${s.id}" data-sink-field="width" /></div>
+      </div>
+      <div class="sink-row">
+        <div class="field"><label>Глубина, мм</label><input type="number" inputmode="decimal" placeholder="0" value="${s.depth}" data-sink-id="${s.id}" data-sink-field="depth" /></div>
+        <div class="field"><label>Кол-во, шт</label><input type="number" inputmode="decimal" placeholder="1" value="${s.qty || 1}" data-sink-id="${s.id}" data-sink-field="qty" /></div>
+      </div>
+      <div class="sink-row">
+        <div class="field"><label>Модель мойки</label>
+          <select class="sink-select" data-sink-id="${s.id}" data-sink-field="model">
+            ${SINK_MODELS.map(function(m){ return '<option value="' + m[0] + '"' + (s.model === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Материал, м²</label><div class="readout">${formatArea(calcAreaM2(s.len, s.width) * (parseFloat(s.qty)||1))} м²</div></div>
+      </div>
+      <div class="sink-cost"><span>Итого мойки (по Excel)</span><b>${formatMoney(c.total)} ₽</b></div>
+      <div class="sink-cost"><span>Материал</span><b>${formatArea(c.L)} л. · ${formatMoney(c.mat)} ₽</b></div>
+    `;
+    list.appendChild(el);
+  });
+  document.querySelectorAll('#sinksList input[data-sink-field]').forEach(function(inp){ inp.addEventListener('input', onSinkChange); });
+  document.querySelectorAll('#sinksList select[data-sink-field]').forEach(function(sel){ sel.addEventListener('change', onSinkChange); });
+  document.querySelectorAll('#sinksList .remove-btn').forEach(function(btn){ btn.addEventListener('click', onSinkRemove); });
+}
+document.getElementById('addSinkBtn').addEventListener('click', () => {
+  sinks.push(blankSink());
+  renderSinks();
+  updateTotals();
+  save();
+});
 
 function onExtraChange(e){
   const id = parseInt(e.target.dataset.extraId);
@@ -1064,13 +3136,23 @@ function onExtraRemove(e){
 }
 
 document.getElementById('addExtraBtn').addEventListener('click', () => {
-  extras.push(blankExtra('Услуга'));
+  extras.push(blankExtra());
   renderExtras();
   updateTotals();
   save();
 });
 
+// Пересчёт итогов — не чаще раза в кадр: на телефоне запись 25+ полей на каждый
+// символ ввода вызывала подвисания и мерцание экрана
+let totalsRaf = 0;
 function updateTotals(){
+  if(totalsRaf) return;
+  totalsRaf = requestAnimationFrame(function(){
+    totalsRaf = 0;
+    updateTotalsNow();
+  });
+}
+function updateTotalsNow(){
   const totalAreaKerf = items.reduce((s, it) => s + calcItemAreaKerf(it), 0);
   const sArea = sheetAreaM2();
 
@@ -1082,20 +3164,26 @@ function updateTotals(){
   }
   const paidArea = sheetsBuy * sArea;
 
-  const coef = parseFloat(coefficient) || 1;
+  const coef = (parseFloat(coefficient) > 0) ? parseFloat(coefficient) : 1;
 
-  const pricePerSheetRub = (parseFloat(materialPriceUsd) || 0) * (parseFloat(usdRate) || 0);
-  const totalSheetsForCost = sheetsBuy + (parseFloat(materialQty) || 0);
-  const materialCost = totalSheetsForCost * pricePerSheetRub;
-  const extraMaterialCostVal = parseFloat(extraMaterialCost) || 0;
-  const laborCostTotal = totalAreaKerf * (parseFloat(laborCost) || 0);
-  const glueCostPerTubeRub = (parseFloat(gluePriceUsd) || 0) * (parseFloat(usdRate) || 0);
-  const glueTubesTotal = totalSheetsForCost * (parseFloat(glueRatio) || 2);
+  const pricePerSheetRub = Math.max(0, (parseFloat(materialPriceUsd) || 0) * (parseFloat(usdRate) || 0));
+  const totalSheetsForCost = sheetsBuy + Math.max(0, parseFloat(materialQty) || 0);
+  const materialCost = totalSheetsForCost * pricePerSheetRub + Math.max(0, parseFloat(materialExtraCost) || 0);
+
+  let sinksTotal = 0;
+  sinks.forEach(function(s){
+    sinksTotal += sinkCostVal(s).total;
+  });
+
+  const extraMaterialCostVal = Math.max(0, parseFloat(extraMaterialCost) || 0);
+  const laborCostTotal = totalAreaKerf * Math.max(0, parseFloat(laborCost) || 0);
+  const glueCostPerTubeRub = Math.max(0, (parseFloat(gluePriceUsd) || 0) * (parseFloat(usdRate) || 0));
+  const glueTubesTotal = totalSheetsForCost * Math.max(0, parseFloat(glueRatio) || 2);
   const glueCostTotal = glueTubesTotal * glueCostPerTubeRub;
 
-  const measureCost = measureEnabled ? (parseFloat(measureRate) || 0) * (parseFloat(measureQty) || 0) : 0;
-  const deliveryCost = deliveryEnabled ? (parseFloat(deliveryRate) || 0) * (parseFloat(deliveryQty) || 0) : 0;
-  const installCostRate = parseFloat(installCost) || 0;
+  const measureCost = measureEnabled ? Math.max(0, parseFloat(measureRate) || 0) * Math.max(0, parseFloat(measureQty) || 0) : 0;
+  const deliveryCost = deliveryEnabled ? Math.max(0, parseFloat(deliveryRate) || 0) * Math.max(0, parseFloat(deliveryQty) || 0) : 0;
+  const installCostRate = Math.max(0, parseFloat(installCost) || 0);
   const installCostTotal = installEnabled
     ? Math.max(installCostRate * totalAreaKerf, installCostRate) // минимум = ставка «Монтаж» из Базы цен (за 1 м²)
     : 0;
@@ -1103,23 +3191,53 @@ function updateTotals(){
   const baseCost = materialCost + laborCostTotal + glueCostTotal + installCostTotal;
   const salePrice = baseCost * coef;
 
-  const manualExtrasCost = extras.reduce((s, ex) => s + (parseFloat(ex.price) || 0), 0);
+  const manualExtrasCost = extras.reduce(function(s, ex){
+    const p = parseFloat(ex.price) || 0, q = Math.max(0, parseFloat(ex.qty) || 1);
+    return s + ((ex.name && ex.name.trim() && p > 0) ? p * q : 0);
+  }, 0);
   const extrasCost = measureCost + deliveryCost + manualExtrasCost + extraMaterialCostVal;
 
-  const totalCost = salePrice + extrasCost;
+  const totalCost = salePrice + extrasCost + sinksTotal;
 
-  document.getElementById('totalValue').innerHTML = formatMoney(totalCost) + '<span>₽</span>';
+  // Доп. % к материалу: доплата = итог × p / (100 − p), прибавляется к материалу.
+  // Пример: итог 1000 ₽, поле 10% → доплата 1000×10/90 = 111,11 ₽, новый итог 1111,11 ₽.
+  const extraPctVal = parseFloat(extraMaterialPercent) || 0;
+  const extraPctCost = (extraPctVal > 0 && extraPctVal < 100 && totalCost > 0)
+    ? totalCost * extraPctVal / (100 - extraPctVal)
+    : 0;
+  const totalCostFinal = totalCost + extraPctCost;
+
+  // Стоимость изделий = всё (с наценкой), кроме замера, монтажа, доставки и доп. услуг
+  // (включая доплату по «Доп. % к материалу»)
+  const productsTotal = (baseCost - installCostTotal) * coef + extraMaterialCostVal + extraPctCost;
+
+  // Итог «по строкам»: каждая позиция КП округляется до ₽, ИТОГО = их сумма —
+  // документ, футер и расчёты дают одну и ту же цифру
+  let displayTotal = Math.round(productsTotal);
+  if (sinks.length) displayTotal += Math.round(sinksTotal);
+  if (measureEnabled) displayTotal += Math.round(measureCost);
+  if (installEnabled) displayTotal += Math.round(installCostTotal * coef);
+  if (deliveryEnabled) displayTotal += Math.round(deliveryCost);
+  displayTotal += extras.reduce(function(s, ex){
+    const p = parseFloat(ex.price) || 0, q = Math.max(0, parseFloat(ex.qty) || 1);
+    return s + ((ex.name && ex.name.trim() && p > 0) ? Math.round(p * q) : 0);
+  }, 0);
+
+  // ИТОГО расчёта округляется ВВЕРХ до ближайшего 100 ₽ (позиции при этом остаются как есть)
+  if (displayTotal > 0) displayTotal = Math.ceil(displayTotal / 100) * 100;
+
+  document.getElementById('totalValue').innerHTML = formatMoney(displayTotal) + '<span>₽</span>';
   document.getElementById('totalArea').textContent = formatArea(totalAreaKerf);
   document.getElementById('paidArea').textContent = formatArea(paidArea);
   document.getElementById('sheetsNeeded').textContent = formatSheets(sheetsNeeded);
   document.getElementById('sheetsBuy').textContent = formatSheets(sheetsBuy) + ' л.';
   document.getElementById('materialCostRow').textContent = formatMoney(materialCost) + ' ₽';
-  document.getElementById('extraMaterialCostRow').textContent = formatMoney(extraMaterialCostVal) + ' ₽';
+  document.getElementById('extraMaterialCostRow').textContent = formatMoney(extraMaterialCostVal + extraPctCost) + ' ₽';
   document.getElementById('materialCostReadoutOrder').textContent = formatMoney(materialCost) + ' ₽';
   document.getElementById('sheetPriceRubReadout').textContent = formatMoney(pricePerSheetRub) + ' ₽';
   document.getElementById('sheetsForCostReadout').textContent = formatSheets(totalSheetsForCost);
   document.getElementById('laborCostRow').textContent = formatMoney(laborCostTotal) + ' ₽';
-  document.getElementById('glueCostRow').textContent = formatMoney(glueCostTotal * coef) + ' ₽';
+  document.getElementById('glueCostRow').textContent = formatMoney(glueCostTotal) + ' ₽';
   document.getElementById('glueCostReadout').textContent = formatMoney(glueCostPerTubeRub) + ' ₽';
   document.getElementById('baseCostSubtotal').textContent = formatMoney(baseCost) + ' ₽';
   document.getElementById('salePriceSubtotal').textContent = formatMoney(salePrice) + ' ₽';
@@ -1133,9 +3251,7 @@ function updateTotals(){
   document.getElementById('deliveryCostRowSummary').textContent = formatMoney(deliveryCost) + ' ₽';
   document.getElementById('installCostRowSummary').textContent = formatMoney(installCostTotal) + ' ₽';
 
-  // Стоимость изделий = всё (с наценкой), кроме замера, монтажа, доставки и доп. услуг
-  const productsTotal = (baseCost - installCostTotal) * coef + extraMaterialCostVal;
-  window.__calcTotals = { productsTotal, installCostTotal, installCostMargin: installCostTotal * coef, measureCost, deliveryCost, manualExtrasCost, totalCost };
+  window.__calcTotals = { productsTotal, installCostTotal, installCostMargin: installCostTotal * coef, measureCost, deliveryCost, manualExtrasCost, sinksTotal, totalCost: totalCostFinal, displayTotal, extraPctCost };
 }
 
 function onFieldChange(e){
@@ -1148,8 +3264,9 @@ function onFieldChange(e){
     save();
     return;
   }
-  render();
-  refocus(id, field);
+  // Точечное обновление: без пересоздания DOM (фокус и ввод не теряются)
+  updateTotals();
+  save();
 }
 
 function refocus(id, field){
@@ -1162,13 +3279,17 @@ function refocus(id, field){
 function onRemove(e){
   const id = parseInt(e.target.dataset.id);
   items = items.filter(i => i.id !== id);
-  if(items.length === 0){ items.push(blankItem('Позиция 1')); }
+  if(items.length === 0){ idCounter = 1; items.push(blankItem()); }
   render();
 }
 
-document.getElementById('addBtn').addEventListener('click', () => {
-  items.push(blankItem('Позиция ' + (items.length + 1)));
-  render();
+document.querySelectorAll('#addBtn').forEach(function(btn){
+  btn.addEventListener('click', () => {
+    items.push(blankItem());
+    render();
+    updateTotals();
+    save();
+  });
 });
 
 function syncMaterialQtyWarn(){
@@ -1184,6 +3305,76 @@ document.getElementById('materialQtyInput').addEventListener('input', (e) => {
 });
 document.getElementById('materialNameInput').addEventListener('input', (e) => {
   materialName = e.target.value;
+  save();
+});
+document.getElementById('customerNameInput').addEventListener('input', (e) => {
+  customerName = e.target.value;
+  save();
+});
+function formatPhone(value){
+  if(!value || !String(value).trim()) return ''; // пустое поле остаётся пустым
+  let d = value.replace(/\D/g, '');
+  if (d.charAt(0) === '8') d = '7' + d.slice(1);
+  if (d.charAt(0) !== '7') d = '7' + d;
+  d = d.slice(0, 11);
+  let out = '+7';
+  if (d.length > 1) out += ' (' + d.slice(1, 4);
+  if (d.length >= 5) out += ') ' + d.slice(4, 7);
+  if (d.length >= 8) out += '-' + d.slice(7, 9);
+  if (d.length >= 10) out += '-' + d.slice(9, 11);
+  return out;
+}
+// Телефон форматируется при уходе из поля: переприсвоение value на каждый символ
+// сбивало курсор и «теряло» цифры при вводе с телефона
+document.getElementById('customerPhoneInput').addEventListener('input', (e) => {
+  customerPhone = e.target.value;
+  save();
+});
+document.getElementById('customerPhoneInput').addEventListener('blur', (e) => {
+  e.target.value = formatPhone(e.target.value);
+  customerPhone = e.target.value;
+  save();
+});
+document.getElementById('projectNameInput').addEventListener('input', (e) => {
+  projectName = e.target.value;
+  save();
+});
+document.getElementById('kpFolderInput').addEventListener('input', (e) => {
+  kpFolder = e.target.value;
+  save();
+});
+document.getElementById('openAfterSaveInput').addEventListener('change', (e) => {
+  openAfterSave = e.target.checked;
+  save();
+});
+document.getElementById('managerNameInput').addEventListener('input', (e) => {
+  managerName = e.target.value;
+  save();
+});
+document.getElementById('sinkPropilInput').addEventListener('input', (e) => {
+  sinkPropil = e.target.value;
+  updateTotals();
+  save();
+});
+document.getElementById('sinkVkleikaInput').addEventListener('input', (e) => {
+  sinkVkleika = e.target.value;
+  updateTotals();
+  save();
+});
+document.getElementById('materialExtraCostInput').addEventListener('input', (e) => {
+  materialExtraCost = e.target.value;
+  updateTotals();
+  save();
+});
+document.querySelectorAll('#sinkPricesCard input[data-sprice]').forEach(function(inp){
+  inp.addEventListener('input', (e) => {
+    sinkPrices[e.target.dataset.sprice] = e.target.value;
+    updateTotals();
+    save();
+  });
+});
+document.getElementById('productionTimeInput').addEventListener('input', (e) => {
+  productionTime = e.target.value;
   save();
 });
 document.getElementById('usdRateInput').addEventListener('input', (e) => {
@@ -1219,6 +3410,14 @@ document.getElementById('deliveryRateInput').addEventListener('input', (e) => {
 document.getElementById('coefficientInput').addEventListener('input', (e) => {
   coefficient = e.target.value;
   updateTotals();
+  save();
+});
+document.getElementById('payIpPercentInput').addEventListener('input', (e) => {
+  payIpPercent = e.target.value;
+  save();
+});
+document.getElementById('payOooPercentInput').addEventListener('input', (e) => {
+  payOooPercent = e.target.value;
   save();
 });
 
@@ -1274,10 +3473,6 @@ document.getElementById('glueRatioInput').addEventListener('input', (e) => {
   updateTotals();
   save();
 });
-document.getElementById('defaultCapinosInput').addEventListener('input', (e) => {
-  defaultCapinos = e.target.value;
-  save();
-});
 document.getElementById('gluePriceUsdInput').addEventListener('input', (e) => {
   gluePriceUsd = e.target.value;
   updateTotals();
@@ -1285,6 +3480,11 @@ document.getElementById('gluePriceUsdInput').addEventListener('input', (e) => {
 });
 document.getElementById('extraMaterialCostInput').addEventListener('input', (e) => {
   extraMaterialCost = e.target.value;
+  updateTotals();
+  save();
+});
+document.getElementById('extraMaterialPercentInput').addEventListener('input', (e) => {
+  extraMaterialPercent = e.target.value;
   updateTotals();
   save();
 });
@@ -1311,13 +3511,31 @@ async function storageSet(key, value){
   try{ localStorage.setItem(key, value); }catch(err){ /* сохранение не удалось — тишина */ }
 }
 
-async function save(){
+function workspaceSnapshot(){
+  return JSON.stringify({ items, idCounter, extras, extraIdCounter, materialQty, materialName, customerName, customerPhone, projectName, managerName, productionTime, kpFolder, materialExtraCost, sinks, sinkIdCounter, sinkPrices, sinkPropil, sinkVkleika, usdRate, materialPriceUsd, laborCost, installCost, coefficient, payIpPercent, payOooPercent, sheet, kerf, glueRatio, gluePriceUsd, extraMaterialCost, extraMaterialPercent, pricesSavedAt, currentOrder, pin, measureRate, deliveryRate, measureEnabled, measureQty, deliveryEnabled, deliveryQty, installEnabled, openAfterSave });
+}
+// Резервная копия текущей работы (перед открытием чужого заказа или «Новым заказом»)
+async function backupWorkspaceDraft(){
+  try{ await storageSet(STORAGE_DRAFT_KEY, workspaceSnapshot()); }catch(err){ /* не критично */ }
+}
+
+let saveTimer = 0;
+// save() — отложенная запись (400 мс после последнего ввода): на телефоне запись
+// в хранилище на каждый символ «тормозит» ввод. writeSave() — немедленная запись.
+function save(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ saveTimer = 0; writeSave(); }, 400);
+}
+window.addEventListener('pagehide', function(){
+  if(saveTimer){ clearTimeout(saveTimer); saveTimer = 0; writeSave(); }
+});
+async function writeSave(){
   saveQueued = true;
   if(saveInFlight) return;
   saveInFlight = true;
   while(saveQueued){
     saveQueued = false;
-    const snapshot = JSON.stringify({ items, idCounter, extras, extraIdCounter, materialQty, materialName, usdRate, materialPriceUsd, laborCost, installCost, coefficient, sheet, kerf, glueRatio, gluePriceUsd, extraMaterialCost, defaultCapinos, pin, measureRate, deliveryRate, measureEnabled, measureQty, deliveryEnabled, deliveryQty, installEnabled });
+    const snapshot = workspaceSnapshot();
     try{
       await storageSet(STORAGE_KEY, snapshot);
     }catch(err){
@@ -1329,9 +3547,22 @@ async function save(){
 
 async function load(){
   try{
+    let parsed = null;
     const res = await storageGet(STORAGE_KEY);
     if(res && res.value){
-      const parsed = JSON.parse(res.value);
+      try{ parsed = JSON.parse(res.value); }catch(err){ parsed = null; }
+    }
+    if(!(parsed && parsed.items && parsed.items.length)){
+      // основной слот пуст или повреждён — берём резервный черновик
+      const dres = await storageGet(STORAGE_DRAFT_KEY);
+      if(dres && dres.value){
+        try{
+          const d = JSON.parse(dres.value);
+          if(d && d.items && d.items.length) parsed = d;
+        }catch(err){ /* и черновик повреждён */ }
+      }
+    }
+    if(parsed){
       if(parsed.items && parsed.items.length){
         items = parsed.items;
         idCounter = parsed.idCounter || (Math.max(...items.map(i=>i.id)) + 1);
@@ -1341,18 +3572,36 @@ async function load(){
         if(extras.length === 0){ extras = defaultExtras(); }
         extraIdCounter = parsed.extraIdCounter || (Math.max(...extras.map(x=>x.id)) + 1);
         materialQty = parsed.materialQty || '';
-        materialName = parsed.materialName || '';
+        materialName = parsed.materialName || DEFAULT_MATERIAL_NAME;
+        customerName = parsed.customerName || '';
+        customerPhone = parsed.customerPhone || '';
+        projectName = parsed.projectName || '';
+        managerName = parsed.managerName || '';
+        pricesSavedAt = parsed.pricesSavedAt || '';
+        currentOrder = parsed.currentOrder || null;
+        productionTime = parsed.productionTime || '7 - 10 рабочих дней';
+        kpFolder = parsed.kpFolder || '';
+        openAfterSave = typeof parsed.openAfterSave === 'boolean' ? parsed.openAfterSave : true;
+        materialExtraCost = parsed.materialExtraCost || '';
+        sinks = parsed.sinks || [];
+        sinkIdCounter = parsed.sinkIdCounter || (sinks.length ? Math.max.apply(null, sinks.map(function(s){ return s.id; })) + 1 : 1);
+        normalizeIds(); // лечим возможные дубли id из старых сохранений
+        sinkPrices = Object.assign({ zakaz:'', press:'', lamiel:'', podkleika:'', shrp:'', nerzh:'', nast:'', form:'' }, parsed.sinkPrices || {});
+        sinkPropil = parsed.sinkPropil || '5';
+        sinkVkleika = parsed.sinkVkleika || '1700';
         usdRate = parsed.usdRate || '90';
         materialPriceUsd = parsed.materialPriceUsd || '235';
         laborCost = parsed.laborCost || '4000';
         installCost = parsed.installCost || '3500';
         coefficient = parsed.coefficient || '1.5';
+        payIpPercent = parsed.payIpPercent || '5';
+        payOooPercent = parsed.payOooPercent || '22';
         sheet = parsed.sheet || sheet;
         kerf = parsed.kerf || '30';
         glueRatio = parsed.glueRatio || '';
-        defaultCapinos = parsed.defaultCapinos || '';
         gluePriceUsd = parsed.gluePriceUsd || '17';
         extraMaterialCost = parsed.extraMaterialCost || '2250';
+        extraMaterialPercent = parsed.extraMaterialPercent || '';
         pin = parsed.pin || '1234';
         measureRate = parsed.measureRate || '4000';
         deliveryRate = parsed.deliveryRate || '3500';
@@ -1364,11 +3613,25 @@ async function load(){
         document.getElementById('materialQtyInput').value = materialQty;
         syncMaterialQtyWarn();
         document.getElementById('materialNameInput').value = materialName;
+        document.getElementById('customerNameInput').value = customerName;
+        document.getElementById('customerPhoneInput').value = customerPhone;
+        document.getElementById('projectNameInput').value = projectName;
+        document.getElementById('managerNameInput').value = managerName;
+        document.getElementById('productionTimeInput').value = productionTime;
+        document.getElementById('kpFolderInput').value = kpFolder;
+        document.getElementById('openAfterSaveInput').checked = openAfterSave;
+        document.getElementById('materialExtraCostInput').value = materialExtraCost;
+        Object.keys(sinkPrices).forEach(function(k){
+          const el = document.querySelector('#sinkPricesCard input[data-sprice="' + k + '"]');
+          if(el) el.value = sinkPrices[k];
+        });
         document.getElementById('usdRateInput').value = usdRate;
         document.getElementById('materialPriceUsdInput').value = materialPriceUsd;
         document.getElementById('laborCostInput').value = laborCost;
         document.getElementById('installCostInput').value = installCost;
         document.getElementById('coefficientInput').value = coefficient;
+        document.getElementById('payIpPercentInput').value = payIpPercent;
+        document.getElementById('payOooPercentInput').value = payOooPercent;
         document.getElementById('measureRateInput').value = measureRate;
         document.getElementById('deliveryRateInput').value = deliveryRate;
         document.getElementById('measureEnabled').checked = measureEnabled;
@@ -1384,9 +3647,10 @@ async function load(){
         document.getElementById('sheetThickness').value = sheet.thickness || '';
         document.getElementById('kerfInput').value = kerf;
         document.getElementById('glueRatioInput').value = glueRatio;
-        document.getElementById('defaultCapinosInput').value = defaultCapinos;
+        document.getElementById('sinkVkleikaInput').value = sinkVkleika;
         document.getElementById('gluePriceUsdInput').value = gluePriceUsd;
         document.getElementById('extraMaterialCostInput').value = extraMaterialCost;
+        document.getElementById('extraMaterialPercentInput').value = extraMaterialPercent;
         render();
         return;
       }
@@ -1401,22 +3665,48 @@ async function load(){
   document.getElementById('usdRateInput').value = usdRate;
   document.getElementById('materialPriceUsdInput').value = materialPriceUsd;
   document.getElementById('materialNameInput').value = materialName;
+  document.getElementById('customerNameInput').value = customerName;
+  document.getElementById('customerPhoneInput').value = customerPhone;
+  document.getElementById('projectNameInput').value = projectName;
+  document.getElementById('managerNameInput').value = managerName;
+  document.getElementById('productionTimeInput').value = productionTime;
+  document.getElementById('kpFolderInput').value = kpFolder;
+  document.getElementById('openAfterSaveInput').checked = openAfterSave;
+  document.getElementById('materialExtraCostInput').value = materialExtraCost;
+  document.getElementById('sinkPropilInput').value = sinkPropil;
+  document.getElementById('sinkVkleikaInput').value = sinkVkleika;
   document.getElementById('laborCostInput').value = laborCost;
   document.getElementById('installCostInput').value = installCost;
+  document.getElementById('payIpPercentInput').value = payIpPercent;
+  document.getElementById('payOooPercentInput').value = payOooPercent;
   document.getElementById('coefficientInput').value = coefficient;
   document.getElementById('measureRateInput').value = measureRate;
   document.getElementById('deliveryRateInput').value = deliveryRate;
   document.getElementById('kerfInput').value = kerf;
   document.getElementById('glueRatioInput').value = glueRatio;
-  document.getElementById('defaultCapinosInput').value = defaultCapinos;
   document.getElementById('gluePriceUsdInput').value = gluePriceUsd;
   document.getElementById('extraMaterialCostInput').value = extraMaterialCost;
-  items = [blankItem('Столешница')];
+  document.getElementById('extraMaterialPercentInput').value = extraMaterialPercent;
+  idCounter = 1;
+  items = [blankItem()];
   extras = defaultExtras();
   render();
 }
 
-load();
+fillMaterialCatalog();
+fillExtraServicesCatalog();
+load().then(function(){ updateCurrentOrderReadout(); setTimeout(checkSharedPrices, 900); });
+</script>
+<script>
+// Формат для монитора: exe (Electron) — всегда; в браузере/на телефоне — только на широких экранах.
+// Без этого мобильная версия получала двухколоночную сетку и «прыгала» при вводе.
+if (window.kamenAPI || window.matchMedia('(min-width: 1000px)').matches) {
+  document.body.classList.add('desktop');
+}
+// PWA (мобильная версия): service worker регистрируется только на http(s) — в exe не нужен
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
 </script>
 </body>
 </html>
